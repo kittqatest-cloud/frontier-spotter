@@ -113,7 +113,9 @@ function makeThreads(cv, on) {
   const X = (u) => B.x + u * B.w, Y = (h) => B.y + (1 - h) * B.h;
   const curve = (S, u) => { const i = clamp(((u - S[0].u) / (S[N].u - S[0].u)) * N, 0, N), j = Math.min(N - 1, Math.floor(i)); return lerp(S[j].h, S[j + 1].h, i - j); };
   const disc = (x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, TAU); };
-  const font = (px, w = 500) => `${w} ${px}px "Sofia Sans", system-ui, sans-serif`;
+  // The same letter forms as in style.css: Sofia Sans is Bulgarian by default
+  const usual = "lang" in c, sans = () => usual || document.documentElement.lang !== "uk" ? "Sofia Sans" : "Fira Sans";
+  const font = (px, w = 500) => { if (usual) c.lang = "ru"; return `${w} ${px}px "${sans()}", system-ui, sans-serif`; };
   function label(t, x, y, color, align = "left") {
     c.textAlign = align; c.lineJoin = "round"; c.lineWidth = 4; c.strokeStyle = col.bg; c.strokeText(t, x, y); c.fillStyle = color; c.fillText(t, x, y);
   }
@@ -237,7 +239,7 @@ function makeThreads(cv, on) {
     if (P < 1 && P > S[0].u) { // the running tip carries date and value
       const h = curve(S, P), x = X(P), y = Y(h), right = x > W * 0.6;
       c.fillStyle = col.acc; disc(x, y, 7); c.fill();
-      c.font = `800 ${small ? 30 : 42}px "Sofia Sans Extra Condensed", sans-serif`; label(opt.format(G.inv(h)), x + (right ? -16 : 16), y - 26, col.acc, right ? "right" : "left");
+      c.font = `800 ${small ? 30 : 42}px "${sans()} Extra Condensed", sans-serif`; label(opt.format(G.inv(h)), x + (right ? -16 : 16), y - 26, col.acc, right ? "right" : "left");
       c.font = font(14); label(opt.month(lerp(G.a, G.b, P)) + (P > G.last ? ", " + on.say("прогноз") : ""), x + (right ? -16 : 16), y - 8, col.ink2, right ? "right" : "left");
     }
   }

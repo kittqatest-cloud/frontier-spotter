@@ -32,6 +32,12 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.55 
 .band { padding: clamp(36px, 5vw, 72px) max(4vw, 16px); }
 .zone { background: var(--zone); }
 .wrap { max-width: 1240px; margin: 0 auto; }
+/* The Cyrillic of Sofia Sans is Bulgarian by default (д like g, т like m) and usual only for Russian: ask for the usual forms in every language.
+   The font shorthand resets this, hence !important. A browser that cannot do it shows Ukrainian in Fira Sans. */
+*, ::before, ::after { font-language-override: "RUS" !important; }
+@supports not (font-language-override: "RUS") {
+  :root:lang(uk) { --display: "Fira Sans Extra Condensed", "Arial Narrow", sans-serif; --body: "Fira Sans", "Segoe UI", system-ui, sans-serif; }
+}
 h1, h2, h3 { font-family: var(--display); font-weight: 800; margin: 0; text-wrap: balance; overflow-wrap: break-word; }
 h1 { font-size: clamp(38px, 4.9vw, 66px); line-height: .94; }
 h2 { font-size: clamp(36px, 4.4vw, 58px); line-height: .96; }

@@ -380,7 +380,7 @@ function setTime(at) {
   else { seen = past.filter((p) => +dParse(p.d) <= at).at(-1) || past[0]; slow = mid = fast = seen.v; }
   $("g-kind").textContent = ahead ? t(Math.abs(at - Date.now()) < 3 * STEP ? "Прогноз на сегодня" : "Прогноз") : t("Измерено, лучшая модель – {0}", SHORT[seen.n] || seen.n);
   $("g-date").textContent = cut(fmtMonth.format(new Date(at))).replace(/^./, (x) => x.toUpperCase());
-  $("g-lead").textContent = t(ahead ? "Модели по силам работа, на которую у человека уходит" : "Модели была по силам работа, на которую у человека уходит");
+  $("g-lead").textContent = t(ahead ? "ИИ справится с работой, на которую у человека уходит" : "ИИ справлялся с работой, на которую у человека уходит");
   $("g-size").textContent = workSize(mid);
   $("g-range").textContent = ahead ? t("При медленном темпе: {0}. При быстром: {1}.", workSize(slow), workSize(fast)) : t("Точнее, {0}. Это оценка METR с большой погрешностью.", hours(mid));
   const u = YEAR_H / DAYS, part = (h, i) => Math.round(Math.max(0, Math.min(1, h / u - i)) * 100);

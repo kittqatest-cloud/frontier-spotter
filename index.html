@@ -20,7 +20,7 @@
 <meta property="og:url" content="https://kittqatest-cloud.github.io/frontier-spotter/">
 <meta property="og:image" content="https://kittqatest-cloud.github.io/frontier-spotter/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;500;600;700&family=Fira+Sans+Extra+Condensed:wght@700;800&family=Fira+Sans:wght@400;500;600;700&display=swap">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -114,8 +114,8 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
 
   <section class="band zone" id="forecast-dates" aria-labelledby="h-forecast">
     <div class="wrap">
-      <h2 id="h-forecast">Когда модели дорастут до больших задач</h2>
-      <p class="intro">Перед вами рабочий год человека, одна клетка – один рабочий день. Закрашено столько, сколько работы в самой большой задаче, посильной модели. Посильной считается задача, которую модель решает в половине попыток.</p>
+      <h2 id="h-forecast">Когда ИИ справится с большими задачами</h2>
+      <p class="intro">Сетка – это рабочий год человека, одна клетка – один день. Цвет показывает, какую по длине работу ИИ может сделать сам. Закрашен месяц – значит, ИИ справляется с задачей, на которую у человека уходит месяц. Пока это удаётся ему примерно в каждой второй попытке.</p>
       <div class="grow">
         <div class="say">
           <p id="g-kind" class="soft"></p>
