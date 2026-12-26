@@ -320,7 +320,9 @@ td:first-child { white-space: nowrap; }
   html { scroll-padding-top: 12px; }
   .strip .wrap { flex-wrap: wrap; }
   .dye { margin-left: 0; }
-  .strip .brand { min-height: 48px; }
+  .strip .brand { min-height: 48px; font-size: 24px; gap: 8px; }
+  .brand svg { width: 28px; height: 28px; }
+  .lang button { padding: 0 9px; }
   .lang { margin-left: auto; }
   .links { width: 100%; margin: 0; }
   .links a { min-height: 44px; }

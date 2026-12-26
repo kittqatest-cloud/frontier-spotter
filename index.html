@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Spotter</title>
+<title>Frontier Spotter: AI progress monitor</title>
 <meta name="description" content="How fast AI is getting better: models, test records, incidents, proofs and a forecast. Updated every morning. In English, Ukrainian and Russian.">
-<meta property="og:title" content="AI Spotter">
+<meta property="og:title" content="Frontier Spotter: AI progress monitor">
 <meta property="og:description" content="How fast AI is getting better: models, test records, incidents, proofs and a forecast. Updated every morning. In English, Ukrainian and Russian.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0c0c10">
-<link rel="canonical" href="https://kittqatest-cloud.github.io/ai-spotter/">
-<link rel="alternate" hreflang="en" href="https://kittqatest-cloud.github.io/ai-spotter/?lang=en">
-<link rel="alternate" hreflang="uk" href="https://kittqatest-cloud.github.io/ai-spotter/?lang=uk">
-<link rel="alternate" hreflang="ru" href="https://kittqatest-cloud.github.io/ai-spotter/?lang=ru">
-<link rel="alternate" hreflang="x-default" href="https://kittqatest-cloud.github.io/ai-spotter/">
-<link rel="alternate" type="application/rss+xml" title="AI Spotter" href="https://kittqatest-cloud.github.io/ai-spotter/feed/en.xml">
+<link rel="canonical" href="https://kittqatest-cloud.github.io/frontier-spotter/">
+<link rel="alternate" hreflang="en" href="https://kittqatest-cloud.github.io/frontier-spotter/?lang=en">
+<link rel="alternate" hreflang="uk" href="https://kittqatest-cloud.github.io/frontier-spotter/?lang=uk">
+<link rel="alternate" hreflang="ru" href="https://kittqatest-cloud.github.io/frontier-spotter/?lang=ru">
+<link rel="alternate" hreflang="x-default" href="https://kittqatest-cloud.github.io/frontier-spotter/">
+<link rel="alternate" type="application/rss+xml" title="Frontier Spotter" href="https://kittqatest-cloud.github.io/frontier-spotter/feed/en.xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="data/models.json" as="fetch" crossorigin>
-<meta property="og:url" content="https://kittqatest-cloud.github.io/ai-spotter/">
-<meta property="og:image" content="https://kittqatest-cloud.github.io/ai-spotter/og.png">
+<meta property="og:url" content="https://kittqatest-cloud.github.io/frontier-spotter/">
+<meta property="og:image" content="https://kittqatest-cloud.github.io/frontier-spotter/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;500;600;700&display=swap">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -35,7 +35,7 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
 </script>
 <nav class="strip band" aria-label="Разделы">
   <div class="wrap">
-    <a class="brand" href="#top"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="31" cy="31" r="12" fill="var(--dots)"/><circle cx="77" cy="31" r="12" fill="var(--dots)"/><circle cx="123" cy="31" r="12" fill="var(--dots)"/><circle cx="169" cy="31" r="12" fill="var(--dots)"/><circle cx="31" cy="77" r="12" fill="var(--dots)"/><circle cx="169" cy="77" r="12" fill="var(--dots)"/><circle cx="31" cy="123" r="12" fill="var(--dots)"/><circle cx="169" cy="123" r="12" fill="var(--dots)"/><circle cx="31" cy="169" r="12" fill="var(--dots)"/><circle cx="77" cy="169" r="12" fill="var(--dots)"/><circle cx="123" cy="169" r="12" fill="var(--dots)"/><circle cx="96" cy="96" r="61" fill="var(--bg)"/><path d="M140 140 L178 178" stroke="var(--t1)" stroke-width="23" stroke-linecap="round"/><circle cx="96" cy="96" r="53" fill="none" stroke="currentColor" stroke-width="16"/><circle cx="96" cy="96" r="25" fill="var(--acc)"/></svg><span>AI <b>Spotter</b></span></a>
+    <a class="brand" href="#top"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="31" cy="31" r="12" fill="var(--dots)"/><circle cx="77" cy="31" r="12" fill="var(--dots)"/><circle cx="123" cy="31" r="12" fill="var(--dots)"/><circle cx="169" cy="31" r="12" fill="var(--dots)"/><circle cx="31" cy="77" r="12" fill="var(--dots)"/><circle cx="169" cy="77" r="12" fill="var(--dots)"/><circle cx="31" cy="123" r="12" fill="var(--dots)"/><circle cx="169" cy="123" r="12" fill="var(--dots)"/><circle cx="31" cy="169" r="12" fill="var(--dots)"/><circle cx="77" cy="169" r="12" fill="var(--dots)"/><circle cx="123" cy="169" r="12" fill="var(--dots)"/><circle cx="96" cy="96" r="61" fill="var(--bg)"/><path d="M140 140 L178 178" stroke="var(--t1)" stroke-width="23" stroke-linecap="round"/><circle cx="96" cy="96" r="53" fill="none" stroke="currentColor" stroke-width="16"/><circle cx="96" cy="96" r="25" fill="var(--acc)"/></svg><span>Frontier <b>Spotter</b></span></a>
     <div class="seg lang" role="group" aria-label="Язык" id="lang"><button id="l-uk" type="button" data-v="uk" lang="uk" aria-pressed="false">УКР</button><button id="l-en" type="button" data-v="en" lang="en" aria-pressed="false">EN</button><button id="l-ru" type="button" data-v="ru" lang="ru" aria-pressed="true">РУС</button></div>
     <div class="links">
       <a href="#report-day">Сводка</a>
@@ -225,9 +225,9 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
 </main>
 <footer class="band foot">
   <div class="wrap">
-    <p><b>AI <i>Spotter</i></b></p>
+    <p><b>Frontier <i>Spotter</i></b></p>
     <p>Монитор развития ИИ. Каждое утро его обновляет ИИ-агент, у каждой записи есть источник. Агент может ошибаться, поэтому важное проверяйте по ссылке.</p>
-    <p>Данные: <a href="https://epoch.ai/data">Epoch AI</a> (CC BY 4.0), <a href="https://metr.org/">METR</a>. <a id="rss" href="https://kittqatest-cloud.github.io/ai-spotter/feed/en.xml">RSS</a>. <a href="#top">Наверх</a></p>
+    <p>Данные: <a href="https://epoch.ai/data">Epoch AI</a> (CC BY 4.0), <a href="https://metr.org/">METR</a>. <a id="rss" href="https://kittqatest-cloud.github.io/frontier-spotter/feed/en.xml">RSS</a>. <a href="#top">Наверх</a></p>
   </div>
 </footer>
 <div id="tip" class="tip" hidden></div>
