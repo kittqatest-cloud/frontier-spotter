@@ -21,7 +21,7 @@ const ACCESS = {
 };
 
 const $ = (id) => document.getElementById(id);
-const state = { metric: "compute", start: 2008, cat: "all", allEvents: false, q: "", eq: "", sort: "new", rows: 60, picked: null, dye: "neon", mode: "time", lang: "" };
+const state = { metric: "compute", start: 2008, cat: "all", allEvents: false, q: "", eq: "", sort: "new", rows: 12, picked: null, dye: "neon", mode: "time", lang: "" };
 const live = { events: [], reports: [], millennium: [], pending: [], models: [] };
 let files = {};
 
@@ -585,7 +585,7 @@ function drawLog() {
     return b;
   }));
   const list = found.filter((e) => state.cat === "all" || e.cat === state.cat).sort(byDate).reverse();
-  const shown = state.allEvents ? list : list.slice(0, 10), out = [];
+  const shown = state.allEvents ? list : list.slice(0, innerWidth < 700 ? 5 : 8), out = [];
   let year = "";
   for (const e of shown) {
     if (e.date.slice(0, 4) !== year) out.push(el("div", "year", (year = e.date.slice(0, 4))));
@@ -676,6 +676,8 @@ function speak() { // everything that carries words, in the chosen language
   if (live.reports.length) drawReport();
   if (live.millennium.length) drawMill();
   drawPending();
+  const page = document.querySelector("link[rel=canonical]"); // on the public site a copied address keeps the language
+  if (page) history.replaceState(null, "", "?lang=" + lang + location.hash);
   if (cardBox.model) openCard(cardBox.model, innerWidth, 200);
   for (const g of GROUPS) slideMark(g);
 }
@@ -705,11 +707,11 @@ async function start(saved) {
   choose("lang", "lang", String, () => { try { localStorage.setItem("lang", state.lang); } catch { /* private mode */ } speak(); });
   choose("metric", "metric", String, curve);
   choose("range", "start", Number, curve);
-  choose("sort", "sort", String, () => { state.rows = 60; drawModels(); });
-  $("q").addEventListener("input", (ev) => { state.q = ev.target.value; state.rows = 60; drawModels(); });
+  choose("sort", "sort", String, () => { state.rows = 12; drawModels(); });
+  $("q").addEventListener("input", (ev) => { state.q = ev.target.value; state.rows = 12; drawModels(); });
   $("eq").addEventListener("input", (ev) => { state.eq = ev.target.value; state.allEvents = false; drawLog(); });
   $("more").addEventListener("click", () => { state.allEvents = true; drawLog(); });
-  $("more-models").addEventListener("click", () => { state.rows += 200; drawModels(); });
+  $("more-models").addEventListener("click", () => { state.rows += 60; drawModels(); });
   choose("mode", "mode", String, chosen);
   choose("palette", "dye", String, chosen);
   $("play").addEventListener("click", () => threads.play());
@@ -717,6 +719,8 @@ async function start(saved) {
   document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") closeCard(); });
   document.addEventListener("pointerdown", (ev) => { if (!$("card").hidden && !ev.target.closest("#card, #chart, button.name")) closeCard(); });
   document.fonts.ready.then(() => GROUPS.forEach(slideMark));
+  const here = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) for (const a of document.querySelectorAll(".links a")) a.toggleAttribute("aria-current", a.hash === "#" + e.target.id); }, { rootMargin: "-20% 0px -75% 0px" });
+  for (const s of document.querySelectorAll("main > section[id]")) here.observe(s);
   threads.play();
   connect();
 }

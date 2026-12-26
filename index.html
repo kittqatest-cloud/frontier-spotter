@@ -8,6 +8,14 @@
 <meta property="og:title" content="AI Spotter">
 <meta property="og:description" content="How fast AI is getting better: models, test records, incidents, proofs and a forecast. Updated every morning. In English, Ukrainian and Russian.">
 <meta property="og:type" content="website">
+<meta name="theme-color" content="#0c0c10">
+<link rel="canonical" href="https://kittqatest-cloud.github.io/ai-spotter/">
+<link rel="alternate" hreflang="en" href="https://kittqatest-cloud.github.io/ai-spotter/?lang=en">
+<link rel="alternate" hreflang="uk" href="https://kittqatest-cloud.github.io/ai-spotter/?lang=uk">
+<link rel="alternate" hreflang="ru" href="https://kittqatest-cloud.github.io/ai-spotter/?lang=ru">
+<link rel="alternate" hreflang="x-default" href="https://kittqatest-cloud.github.io/ai-spotter/">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="data/models.json" as="fetch" crossorigin>
 <meta property="og:url" content="https://kittqatest-cloud.github.io/ai-spotter/">
 <meta property="og:image" content="https://kittqatest-cloud.github.io/ai-spotter/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -17,6 +25,7 @@
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<noscript>How fast AI is getting better: models, test records, incidents, proofs and a forecast. Updated every morning. In English, Ukrainian and Russian. This page needs JavaScript.</noscript>
 <script>
 window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ onSnapshot: async (ok) => {
   const r = await fetch("data/records/" + c + ".json"), rows = r.ok ? await r.json() : [];
@@ -192,6 +201,13 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
     </div>
   </section>
 </main>
+<footer class="band foot">
+  <div class="wrap">
+    <p><b>AI <i>Spotter</i></b></p>
+    <p>Монитор развития ИИ. Каждое утро его обновляет ИИ-агент, у каждой записи есть источник. Агент может ошибаться, поэтому важное проверяйте по ссылке.</p>
+    <p>Данные: <a href="https://epoch.ai/data">Epoch AI</a> (CC BY 4.0), <a href="https://metr.org/">METR</a>. <a href="#curve">Наверх</a></p>
+  </div>
+</footer>
 <div id="tip" class="tip" hidden></div>
 <div id="card" class="card" role="dialog" aria-label="Модель" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>

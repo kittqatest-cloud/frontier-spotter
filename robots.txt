@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kittqatest-cloud.github.io/ai-spotter/sitemap.xml
