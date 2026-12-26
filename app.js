@@ -20,8 +20,9 @@ const ACCESS = {
   "Hosted access (no API)": "только сервис", "Limited access": "ограниченный",
 };
 
+const SITE = "https://kittqatest-cloud.github.io/ai-spotter/";
 const $ = (id) => document.getElementById(id);
-const state = { metric: "compute", start: 2008, cat: "all", allEvents: false, q: "", eq: "", sort: "new", rows: 12, picked: null, dye: "neon", mode: "time", lang: "" };
+const state = { metric: "compute", start: 2008, cat: "all", allEvents: false, q: "", eq: "", sort: "new", rows: 12, picked: null, dye: "neon", mode: "time", lang: "", lab: "", year: "", known: false, pair: [] };
 const live = { events: [], reports: [], millennium: [], pending: [], models: [] };
 let files = {};
 
@@ -80,7 +81,20 @@ function timeNode(d) {
   t.dateTime = d;
   return t;
 }
-const eventNode = (e) => rowNode("", timeNode(e.date), tx(e, "title"), tx(e, "text"), [statusNode(e.status), el("span", "cat", t(CAT_NAME[e.cat] || e.cat)), ...sources(e.src)]);
+function shareNode(e) { // every event has a page of its own, so a link to it can be sent
+  const b = el("button", "share", t("Поделиться")), url = `${SITE}e/${lang}/${e.id}.html`;
+  b.type = "button";
+  b.onclick = async () => {
+    try {
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) return await navigator.share({ title: tx(e, "title"), url });
+      await navigator.clipboard.writeText(url);
+      b.textContent = t("Ссылка скопирована");
+    } catch (err) { if (err.name === "AbortError") return; b.replaceWith(link(url, url)); return; }
+    setTimeout(() => { b.textContent = t("Поделиться"); }, 2200);
+  };
+  return b;
+}
+const eventNode = (e) => rowNode("", timeNode(e.date), tx(e, "title"), tx(e, "text"), [statusNode(e.status), el("span", "cat", t(CAT_NAME[e.cat] || e.cat)), ...sources(e.src), shareNode(e)]);
 
 // ---------- tooltip ----------
 const tip = $("tip");
@@ -166,11 +180,10 @@ function tickLive() {
 // ---------- model card ----------
 const flat = (n) => n.toLowerCase().replace(/\([^)]*\)/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 const cardBox = { back: null };
-function openCard(p, x, y) {
-  const m = allModels().find((k) => k.n === p.n) || allModels().find((k) => flat(k.n) === flat(p.n)) || p, key = flat(m.n), box = $("card");
+function facts(m, known) {
+  const key = flat(m.n);
   const find = (list) => list.find((k) => k.n === m.n) || list.find((k) => flat(k.n) === key);
-  const eci = find(files.eci), task = find(files.metr), dl = el("dl"), row = (name, value, note) => { if (!value) return; const dd = el("dd", "", value); if (note) dd.append(el("small", "", " " + note)); dl.append(el("dt", "", t(name)), dd); };
-  const known = m === p ? p.c || p.p || p.a : true;
+  const eci = find(files.eci), task = find(files.metr), out = [], row = (name, value, note) => { if (value) out.push([name, value, note]); };
   if (known) {
     row("Обучение", m.c ? flop(m.c) : t("не раскрыто"), m.c && m.q === "Speculative" ? t("грубая оценка") : m.c && m.q === "Likely" ? t("оценка") : "");
     row("Параметры", m.p ? big(m.p) : t("не раскрыто"));
@@ -185,6 +198,12 @@ function openCard(p, x, y) {
   row("Стоимость обучения", m.co && "$" + big(m.co), m.co && t("оценка"));
   row("Чем заметна", (m.w || []).map((k) => t(k)).join(", "));
   row("Страна", (m.k || []).map((k) => { try { return new Intl.DisplayNames([LOCALE[lang]], { type: "region" }).of(k); } catch { return k; } }).join(", "));
+  return out;
+}
+function openCard(p, x, y) {
+  const m = allModels().find((k) => k.n === p.n) || allModels().find((k) => flat(k.n) === flat(p.n)) || p, key = flat(m.n), box = $("card");
+  const dl = el("dl"), known = m === p ? p.c || p.p || p.a : true;
+  for (const [name, value, note] of facts(m, known)) { const dd = el("dd", "", value); if (note) dd.append(el("small", "", " " + note)); dl.append(el("dt", "", t(name)), dd); }
   const shut = el("button", "shut", "×"), foot = el("p", "soft"), about = live.events.filter((e) => key.length > 3 && flat(`${e.title} ${e.text}`).includes(key)).sort(byDate).slice(-2);
   shut.type = "button"; shut.setAttribute("aria-label", t("Закрыть")); shut.onclick = closeCard;
   const said = el("div", "said");
@@ -320,7 +339,7 @@ function drawReport() {
   if (!r) { $("report").replaceChildren(el("p", "soft", t("Сводок пока нет. Первую напишет ежедневный агент."))); return; }
   const box = el("div", "report"), left = el("div"), ul = el("ul");
   left.append(el("p", "soft", `${t(r.kind === "weekly" ? "Недельный разбор" : "Сводка дня")}, ${day(r.date)}`), el("h2", "", tx(r, "headline")), el("p", "", tx(r, "summary")));
-  if (r.gaps) left.append(el("p", "soft gaps", t("Не удалось проверить. {0}", tx(r, "gaps"))));
+  if (r.gaps) { const d = el("details", "gaps"); d.append(el("summary", "", t("Что не удалось проверить")), el("p", "soft", tx(r, "gaps"))); left.append(d); }
   const said = tx(r, "items") || [];
   for (const [n, i] of (r.items || []).entries()) {
     const li = el("li", "", (typeof said[n] === "string" ? said[n] : i.t) + " ");
@@ -596,26 +615,87 @@ function drawLog() {
   $("more").textContent = t("Показать все, {0}", list.length);
 }
 
+const labOf = (m) => LABS.find((l) => l.org.test(m.o || ""));
+const byNew = (a, b) => (a.d > b.d ? -1 : a.d < b.d ? 1 : 0);
+function nameButton(m) {
+  const b = el("button", "name", m.n);
+  b.type = "button";
+  b.onclick = (ev) => openCard(m, ev.clientX, ev.clientY);
+  return b;
+}
+function drawFresh() {
+  $("fresh").replaceChildren(...allModels().sort(byNew).slice(0, 5).map((m) => {
+    const n = el("article"), what = m.c ? flop(m.c) : m.p ? `${t("Параметры")}: ${big(m.p)}` : t("мощность не раскрыта");
+    n.append(timeNode(m.d), nameButton(m), el("span", "", m.o.replace(/,(?=\S)/g, ", ")), el("span", "soft", what));
+    return n;
+  }));
+}
+function fill(id, list, now) { $(id).replaceChildren(...list.map(([v, name]) => { const o = el("option", "", name); o.value = v; o.selected = v === now; return o; })); }
+function drawFilters() {
+  const all = allModels(), years = [...new Set(all.map((m) => m.d.slice(0, 4)))].sort().reverse();
+  fill("f-lab", [["", t("Все")], ...LABS.map((l) => [l.name, t(l.name)]), ["-", t("Остальные")]], state.lab);
+  fill("f-year", [["", t("Все")], ...years.map((y) => [y, y])], state.year);
+  $("f-sort").value = state.sort;
+  $("f-known").checked = state.known;
+}
 function drawModels() {
+  drawFresh();
   const q = state.q.trim().toLowerCase();
-  const all = allModels().filter((m) => !q || `${m.n} ${m.o} ${m.d} ${m.t || ""}`.toLowerCase().includes(q))
-    .sort((a, b) => (state.sort === "big" ? (b.c || 0) - (a.c || 0) : 0) || (a.d > b.d ? -1 : 1));
+  const all = allModels().filter((m) => (!q || `${m.n} ${m.o} ${m.d} ${m.t || ""}`.toLowerCase().includes(q)) && (!state.year || m.d.startsWith(state.year)) && (!state.known || m.c)
+    && (!state.lab || (state.lab === "-" ? !labOf(m) : (labOf(m) || {}).name === state.lab))).sort((a, b) => (state.sort === "big" ? (b.c || 0) - (a.c || 0) : 0) || byNew(a, b));
   const thead = el("thead"), head = el("tr"), body = el("tbody");
-  for (const [word, c] of [["Дата"], ["Модель"], ["Разработчик"], ["Обучение, FLOP", "n"], ["Параметры", "n"], ["Доступ"]]) head.append(el("th", c, t(word)));
+  for (const [word, c] of [["Сравнить"], ["Дата"], ["Модель"], ["Разработчик"], ["Обучение, FLOP", "n"], ["Параметры", "n"], ["Доступ"]]) head.append(el("th", c, t(word)));
   thead.append(head);
   for (const m of all.slice(0, state.rows)) {
-    const tr = el("tr"), name = el("td");
-    const open = el("button", "name", m.n);
-    open.type = "button";
-    open.onclick = (ev) => openCard(m, ev.clientX, ev.clientY);
-    name.append(open);
-    tr.append(el("td", "", day(m.d)), name, el("td", "", m.o), el("td", m.c ? "n" : "n none", m.c ? (m.q === "Speculative" ? "≈ " : "") + flop(m.c).replace(" FLOP", "") : "–"),
+    const tr = el("tr"), name = el("td"), tick = el("td"), box = el("input");
+    box.type = "checkbox";
+    box.checked = state.pair.includes(m.n);
+    box.setAttribute("aria-label", `${t("Сравнить")}: ${m.n}`);
+    box.onchange = () => { state.pair = box.checked ? [...state.pair, m.n].slice(-2) : state.pair.filter((n) => n !== m.n); drawModels(); if (state.pair.length === 2) $("versus").scrollIntoView({ block: "start", behavior: still.matches ? "auto" : "smooth" }); };
+    tick.append(box);
+    name.append(nameButton(m));
+    tr.append(tick, el("td", "", day(m.d)), name, el("td", "", m.o.replace(/,(?=\S)/g, ", ")), el("td", m.c ? "n" : "n none", m.c ? (m.q === "Speculative" ? "≈ " : "") + flop(m.c).replace(" FLOP", "") : "–"),
       el("td", m.p ? "n" : "n none", m.p ? big(m.p) : "–"), el("td", "", m.a ? t(ACCESS[m.a] || m.a) : "–"));
     body.append(tr);
   }
-  $("models").replaceChildren(thead, body);
+  $("mtable").replaceChildren(thead, body);
   $("more-models").hidden = all.length <= state.rows;
   $("models-note").textContent = t("Найдено: {0}, показано {1}. Прочерк значит, что цифра не раскрыта; ≈ – грубая оценка.", ru(all.length, 0), ru(Math.min(all.length, state.rows), 0));
+  drawVersus();
+}
+function drawVersus() {
+  const two = state.pair.map((n) => allModels().find((m) => m.n === n)).filter(Boolean), box = $("versus");
+  box.hidden = !two.length;
+  if (!two.length) return;
+  const table = el("table"), head = el("tr"), sets = two.map((m) => new Map([["Дата", [day(m.d)]], ["Разработчик", [m.o.replace(/,(?=\S)/g, ", ")]], ...facts(m, true).map(([n, v, note]) => [n, [v, note]])]));
+  head.append(el("th", "", ""), ...two.map((m) => el("th", "", m.n)));
+  table.append(head);
+  for (const name of new Set(sets.flatMap((s) => [...s.keys()]))) {
+    const tr = el("tr");
+    tr.append(el("th", "", t(name)), ...sets.map((s) => { const [v, note] = s.get(name) || ["–"], td = el("td", "", v); if (note) td.append(el("small", "", " " + note)); return td; }));
+    table.append(tr);
+  }
+  const clear = el("button", "plain", t("Сбросить"));
+  clear.type = "button";
+  clear.onclick = () => { state.pair = []; drawModels(); };
+  const [a, b] = two, out = [];
+  if (!b) out.push(el("p", "", t("Выбрана {0}. Отметьте ещё одну модель.", a.n)));
+  else if (a.c && b.c) { const [x, y] = a.c >= b.c ? [a, b] : [b, a], k = x.c / y.c; out.push(el("p", "lead-line", k < 1.05 ? t("Мощность обучения почти одинаковая.") : t("Обучение {0} мощнее в {1} раз, чем у {2}.", x.n, k >= 1e6 ? big(k) : ru(k, k < 10 ? 1 : 0), y.n))); }
+  box.replaceChildren(...out, table, clear);
+}
+
+// ---------- views and links: #models opens the list, #e-ID opens an event ----------
+function route(first) {
+  const h = decodeURIComponent(location.hash.slice(1)), list = h === "models";
+  $("home").hidden = list;
+  $("view-models").hidden = !list;
+  document.querySelector('.links a[href="#models"]').toggleAttribute("aria-current", list);
+  if (list) { closeCard(); scrollTo(0, 0); return; }
+  if (h.startsWith("e-")) {
+    if (!live.events.some((e) => e.id === h.slice(2))) return;
+    pick(h.slice(2));
+    $("picked").scrollIntoView({ block: "center" });
+  } else if (h && $(h) && !first) $(h).scrollIntoView();
 }
 
 // ---------- start ----------
@@ -634,8 +714,8 @@ function choose(id, key, parse, after) {
   });
 }
 const redraw = {
-  events: () => { drawChart(); pick(state.picked); drawLog(); }, reports: drawReport, millennium: drawMill, pending: drawPending,
-  models: () => { drawFinding(); drawChart(); drawModels(); drawLive(); drawNotes(); },
+  events: () => { const cold = !live.shown; live.shown = true; drawChart(); pick(state.picked); drawLog(); if (cold && location.hash.startsWith("#e-")) route(); }, reports: drawReport, millennium: drawMill, pending: drawPending,
+  models: () => { drawFinding(); drawChart(); drawFilters(); drawModels(); drawLive(); drawNotes(); },
 };
 
 async function connect() {
@@ -644,7 +724,7 @@ async function connect() {
   }, 10000);
   const db = window.claude && window.claude.use ? await window.claude.use("db") : null;
   if (!db) return;
-  for (const name of Object.keys(live)) {
+  for (const name of ["events", "reports", "millennium", "pending", "models"]) {
     db.collection(name).onSnapshot((snap) => {
       clearTimeout(timer);
       const early = files.tr[name] || {}; // translations of the first records come in a file, later ones in the record
@@ -670,14 +750,15 @@ function speak() { // everything that carries words, in the chosen language
   writeFixed();
   press("lang", "lang");
   if (!files.meta) return;
-  drawNotes(); drawTabs(); drawFinding(); drawLegend(); drawForecast(); drawBench(); drawModels(); drawChart(); drawLive(); tickLive();
+  drawNotes(); drawTabs(); drawFinding(); drawLegend(); drawForecast(); drawBench(); drawFilters(); drawModels(); drawChart(); drawLive(); tickLive();
+  $("rss").href = `${SITE}feed/${lang}.xml`;
   $("play").textContent = t("Проиграть с начала");
   if (live.events.length) { pick(state.picked); drawLog(); }
   if (live.reports.length) drawReport();
   if (live.millennium.length) drawMill();
   drawPending();
   const page = document.querySelector("link[rel=canonical]"); // on the public site a copied address keeps the language
-  if (page) history.replaceState(null, "", "?lang=" + lang + location.hash);
+  if (page && location.protocol.startsWith("http")) history.replaceState(null, "", "?lang=" + lang + location.hash);
   if (cardBox.model) openCard(cardBox.model, innerWidth, 200);
   for (const g of GROUPS) slideMark(g);
 }
@@ -707,7 +788,13 @@ async function start(saved) {
   choose("lang", "lang", String, () => { try { localStorage.setItem("lang", state.lang); } catch { /* private mode */ } speak(); });
   choose("metric", "metric", String, curve);
   choose("range", "start", Number, curve);
-  choose("sort", "sort", String, () => { state.rows = 12; drawModels(); });
+  const refilter = () => { state.rows = 12; drawModels(); };
+  $("f-lab").onchange = (ev) => { state.lab = ev.target.value; refilter(); };
+  $("f-year").onchange = (ev) => { state.year = ev.target.value; refilter(); };
+  $("f-sort").onchange = (ev) => { state.sort = ev.target.value; refilter(); };
+  $("f-known").onchange = (ev) => { state.known = ev.target.checked; refilter(); };
+  addEventListener("hashchange", () => route());
+  route(true);
   $("q").addEventListener("input", (ev) => { state.q = ev.target.value; state.rows = 12; drawModels(); });
   $("eq").addEventListener("input", (ev) => { state.eq = ev.target.value; state.allEvents = false; drawLog(); });
   $("more").addEventListener("click", () => { state.allEvents = true; drawLog(); });
@@ -720,7 +807,7 @@ async function start(saved) {
   document.addEventListener("pointerdown", (ev) => { if (!$("card").hidden && !ev.target.closest("#card, #chart, button.name")) closeCard(); });
   document.fonts.ready.then(() => GROUPS.forEach(slideMark));
   const here = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) for (const a of document.querySelectorAll(".links a")) a.toggleAttribute("aria-current", a.hash === "#" + e.target.id); }, { rootMargin: "-20% 0px -75% 0px" });
-  for (const s of document.querySelectorAll("main > section[id]")) here.observe(s);
+  for (const s of document.querySelectorAll("#home > section[id]")) here.observe(s);
   threads.play();
   connect();
 }

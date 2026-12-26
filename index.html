@@ -14,6 +14,7 @@
 <link rel="alternate" hreflang="uk" href="https://kittqatest-cloud.github.io/ai-spotter/?lang=uk">
 <link rel="alternate" hreflang="ru" href="https://kittqatest-cloud.github.io/ai-spotter/?lang=ru">
 <link rel="alternate" hreflang="x-default" href="https://kittqatest-cloud.github.io/ai-spotter/">
+<link rel="alternate" type="application/rss+xml" title="AI Spotter" href="https://kittqatest-cloud.github.io/ai-spotter/feed/en.xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="data/models.json" as="fetch" crossorigin>
 <meta property="og:url" content="https://kittqatest-cloud.github.io/ai-spotter/">
@@ -34,27 +35,28 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
 </script>
 <nav class="strip band" aria-label="Разделы">
   <div class="wrap">
-    <a class="brand" href="#curve"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="31" cy="31" r="12" fill="var(--dots)"/><circle cx="77" cy="31" r="12" fill="var(--dots)"/><circle cx="123" cy="31" r="12" fill="var(--dots)"/><circle cx="169" cy="31" r="12" fill="var(--dots)"/><circle cx="31" cy="77" r="12" fill="var(--dots)"/><circle cx="169" cy="77" r="12" fill="var(--dots)"/><circle cx="31" cy="123" r="12" fill="var(--dots)"/><circle cx="169" cy="123" r="12" fill="var(--dots)"/><circle cx="31" cy="169" r="12" fill="var(--dots)"/><circle cx="77" cy="169" r="12" fill="var(--dots)"/><circle cx="123" cy="169" r="12" fill="var(--dots)"/><circle cx="96" cy="96" r="61" fill="var(--bg)"/><path d="M140 140 L178 178" stroke="var(--t1)" stroke-width="23" stroke-linecap="round"/><circle cx="96" cy="96" r="53" fill="none" stroke="currentColor" stroke-width="16"/><circle cx="96" cy="96" r="25" fill="var(--acc)"/></svg><span>AI <b>Spotter</b></span></a>
+    <a class="brand" href="#top"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="31" cy="31" r="12" fill="var(--dots)"/><circle cx="77" cy="31" r="12" fill="var(--dots)"/><circle cx="123" cy="31" r="12" fill="var(--dots)"/><circle cx="169" cy="31" r="12" fill="var(--dots)"/><circle cx="31" cy="77" r="12" fill="var(--dots)"/><circle cx="169" cy="77" r="12" fill="var(--dots)"/><circle cx="31" cy="123" r="12" fill="var(--dots)"/><circle cx="169" cy="123" r="12" fill="var(--dots)"/><circle cx="31" cy="169" r="12" fill="var(--dots)"/><circle cx="77" cy="169" r="12" fill="var(--dots)"/><circle cx="123" cy="169" r="12" fill="var(--dots)"/><circle cx="96" cy="96" r="61" fill="var(--bg)"/><path d="M140 140 L178 178" stroke="var(--t1)" stroke-width="23" stroke-linecap="round"/><circle cx="96" cy="96" r="53" fill="none" stroke="currentColor" stroke-width="16"/><circle cx="96" cy="96" r="25" fill="var(--acc)"/></svg><span>AI <b>Spotter</b></span></a>
     <div class="seg lang" role="group" aria-label="Язык" id="lang"><button id="l-uk" type="button" data-v="uk" lang="uk" aria-pressed="false">УКР</button><button id="l-en" type="button" data-v="en" lang="en" aria-pressed="false">EN</button><button id="l-ru" type="button" data-v="ru" lang="ru" aria-pressed="true">РУС</button></div>
     <div class="links">
       <a href="#report-day">Сводка</a>
+      <a href="#curve">График</a>
       <a href="#forecast-dates">Прогноз</a>
-      <a href="#millennium">Задачи тысячелетия</a>
       <a href="#records">Тесты</a>
       <a href="#journal">Журнал</a>
-      <a href="#all-models">Модели</a>
+      <a href="#millennium">Задачи тысячелетия</a>
+      <a href="#models">Модели</a>
       <a href="#origin">Источники</a>
     </div>
   </div>
 </nav>
 
-<main>
-  <section class="hero band" id="curve" aria-labelledby="find">
+<main id="home">
+  <section class="hero band" id="top" aria-labelledby="h-top">
     <div class="wrap">
       <div class="lead">
-        <h1 id="find">Как быстро растут возможности ИИ</h1>
+        <h1 id="h-top">Как быстро растут возможности ИИ</h1>
         <div>
-          <p id="find-sub">Все заметные модели с 2008 года, события вокруг них и прогноз на два года вперёд.</p>
+          <p>Все заметные модели с 2008 года, события вокруг них и прогноз на два года вперёд.</p>
           <p id="stamp" class="small">Загружаю данные…</p>
         </div>
       </div>
@@ -63,6 +65,17 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
         <div><b id="n-days" class="odo"></b><p id="n-top"></p></div>
         <div><b id="n-task" class="odo"></b><p>такая задача уже посильна ИИ. Прогноз, растёт на ваших глазах</p></div>
       </div>
+    </div>
+  </section>
+
+  <section class="band" id="report-day" aria-label="Последняя сводка">
+    <div class="wrap" id="report"><p class="soft">Загружаю сводку…</p></div>
+  </section>
+
+  <section class="band curve" id="curve" aria-labelledby="find">
+    <div class="wrap">
+      <h2 id="find">Мощность обучения</h2>
+      <p id="find-sub" class="intro"></p>
       <div class="tabs" role="group" aria-label="Что показывает кривая" id="metric">
         <button id="m-compute" data-v="compute" aria-pressed="true"><b>–</b><span>Мощность обучения</span></button>
         <button id="m-metr" data-v="metr" aria-pressed="false"><b>–</b><span>Длина посильных задач</span></button>
@@ -99,10 +112,6 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
     </div>
   </section>
 
-  <section class="band" id="report-day" aria-label="Последняя сводка">
-    <div class="wrap" id="report"><p class="soft">Загружаю сводку…</p></div>
-  </section>
-
   <section class="band zone" id="forecast-dates" aria-labelledby="h-forecast">
     <div class="wrap">
       <h2 id="h-forecast">Когда модели дорастут до больших задач</h2>
@@ -131,15 +140,7 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
     </div>
   </section>
 
-  <section class="band" id="millennium" aria-labelledby="h-mill">
-    <div class="wrap">
-      <h2 id="h-mill">Семь задач тысячелетия</h2>
-      <p class="intro">Институт Клэя официально признал решённой только гипотезу Пуанкаре. Его правила требуют публикации и не менее двух лет проверки.</p>
-      <div id="mill" class="rows"></div>
-    </div>
-  </section>
-
-  <section class="band zone" id="records" aria-labelledby="h-bench">
+  <section class="band" id="records" aria-labelledby="h-bench">
     <div class="wrap">
       <h2 id="h-bench">Рекорды в тестах</h2>
       <p class="intro">Каждый сосуд – тест, уровень – доля задач, которую решила лучшая модель. Полный сосуд значит, что тест исчерпан: новые модели он уже не различает. Нажмите на сосуд, чтобы узнать, что за задачи внутри.</p>
@@ -156,7 +157,7 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
     </div>
   </section>
 
-  <section class="band" id="journal" aria-labelledby="h-log">
+  <section class="band zone" id="journal" aria-labelledby="h-log">
     <div class="wrap">
       <h2 id="h-log">Журнал событий</h2>
       <div class="tools">
@@ -171,19 +172,19 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
     </div>
   </section>
 
+  <section class="band" id="millennium" aria-labelledby="h-mill">
+    <div class="wrap">
+      <h2 id="h-mill">Семь задач тысячелетия</h2>
+      <p class="intro">Институт Клэя официально признал решённой только гипотезу Пуанкаре. Его правила требуют публикации и не менее двух лет проверки.</p>
+      <div id="mill" class="rows"></div>
+    </div>
+  </section>
+
   <section class="band zone" id="all-models" aria-labelledby="h-models">
     <div class="wrap">
-      <h2 id="h-models">Все модели</h2>
-      <div class="tools">
-        <div class="chips" role="group" aria-label="Порядок" id="sort">
-          <button id="s-new" data-v="new" aria-pressed="true">Сначала новые</button>
-          <button id="s-big" data-v="big" aria-pressed="false">Сначала самые мощные</button>
-        </div>
-        <label class="search">Найти модель <input id="q" type="search" placeholder="Claude, OpenAI, 2024" autocomplete="off"></label>
-      </div>
-      <table id="models" class="stack"></table>
-      <button id="more-models" class="plain" type="button" hidden>Показать ещё</button>
-      <p class="soft" id="models-note"></p>
+      <h2 id="h-models">Последние модели</h2>
+      <div id="fresh" class="fresh"></div>
+      <a class="plain go" href="#models" id="go-models">Все модели, поиск и сравнение</a>
     </div>
   </section>
 
@@ -201,11 +202,32 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
     </div>
   </section>
 </main>
+
+<main id="view-models" class="band" aria-labelledby="h-all" hidden>
+  <div class="wrap">
+    <a class="back-home" href="#top">← На главную</a>
+    <h1 id="h-all">Все модели</h1>
+    <p class="intro">Отметьте две модели, чтобы сравнить их. Нажмите на имя, чтобы открыть карточку.</p>
+    <div id="versus" class="versus" hidden></div>
+    <div class="tools">
+      <div class="picks">
+        <label>Лаборатория <select id="f-lab"></select></label>
+        <label>Год <select id="f-year"></select></label>
+        <label>Порядок <select id="f-sort"><option value="new">Сначала новые</option><option value="big">Сначала самые мощные</option></select></label>
+        <label class="tick"><input type="checkbox" id="f-known"> Только с известной мощностью</label>
+      </div>
+      <label class="search">Найти модель <input id="q" type="search" placeholder="Claude, OpenAI, 2024" autocomplete="off"></label>
+    </div>
+    <p class="soft" id="models-note"></p>
+    <table id="mtable" class="stack"></table>
+    <button id="more-models" class="plain" type="button" hidden>Показать ещё</button>
+  </div>
+</main>
 <footer class="band foot">
   <div class="wrap">
     <p><b>AI <i>Spotter</i></b></p>
     <p>Монитор развития ИИ. Каждое утро его обновляет ИИ-агент, у каждой записи есть источник. Агент может ошибаться, поэтому важное проверяйте по ссылке.</p>
-    <p>Данные: <a href="https://epoch.ai/data">Epoch AI</a> (CC BY 4.0), <a href="https://metr.org/">METR</a>. <a href="#curve">Наверх</a></p>
+    <p>Данные: <a href="https://epoch.ai/data">Epoch AI</a> (CC BY 4.0), <a href="https://metr.org/">METR</a>. <a id="rss" href="https://kittqatest-cloud.github.io/ai-spotter/feed/en.xml">RSS</a>. <a href="#top">Наверх</a></p>
   </div>
 </footer>
 <div id="tip" class="tip" hidden></div>
