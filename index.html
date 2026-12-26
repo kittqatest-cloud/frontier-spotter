@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Spotter</title>
+<meta name="description" content="How fast AI is getting better: models, test records, incidents, proofs and a forecast. Updated every morning. In English, Ukrainian and Russian.">
+<meta property="og:title" content="AI Spotter">
+<meta property="og:description" content="How fast AI is getting better: models, test records, incidents, proofs and a forecast. Updated every morning. In English, Ukrainian and Russian.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kittqatest-cloud.github.io/ai-spotter/">
+<meta property="og:image" content="https://kittqatest-cloud.github.io/ai-spotter/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;500;600;700&display=swap">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<script>
+window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ onSnapshot: async (ok) => {
+  const r = await fetch("data/records/" + c + ".json"), rows = r.ok ? await r.json() : [];
+  ok({ docs: rows.map((x) => ({ id: x.id, data: () => x.data })) });
+} }) } };
+</script>
+<nav class="strip band" aria-label="Разделы">
+  <div class="wrap">
+    <a class="brand" href="#curve"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="31" cy="31" r="12" fill="var(--dots)"/><circle cx="77" cy="31" r="12" fill="var(--dots)"/><circle cx="123" cy="31" r="12" fill="var(--dots)"/><circle cx="169" cy="31" r="12" fill="var(--dots)"/><circle cx="31" cy="77" r="12" fill="var(--dots)"/><circle cx="169" cy="77" r="12" fill="var(--dots)"/><circle cx="31" cy="123" r="12" fill="var(--dots)"/><circle cx="169" cy="123" r="12" fill="var(--dots)"/><circle cx="31" cy="169" r="12" fill="var(--dots)"/><circle cx="77" cy="169" r="12" fill="var(--dots)"/><circle cx="123" cy="169" r="12" fill="var(--dots)"/><circle cx="96" cy="96" r="61" fill="var(--bg)"/><path d="M140 140 L178 178" stroke="var(--t1)" stroke-width="23" stroke-linecap="round"/><circle cx="96" cy="96" r="53" fill="none" stroke="currentColor" stroke-width="16"/><circle cx="96" cy="96" r="25" fill="var(--acc)"/></svg><span>AI <b>Spotter</b></span></a>
+    <div class="seg lang" role="group" aria-label="Язык" id="lang"><button id="l-uk" type="button" data-v="uk" lang="uk" aria-pressed="false">УКР</button><button id="l-en" type="button" data-v="en" lang="en" aria-pressed="false">EN</button><button id="l-ru" type="button" data-v="ru" lang="ru" aria-pressed="true">РУС</button></div>
+    <div class="links">
+      <a href="#report-day">Сводка</a>
+      <a href="#forecast-dates">Прогноз</a>
+      <a href="#millennium">Задачи тысячелетия</a>
+      <a href="#records">Тесты</a>
+      <a href="#journal">Журнал</a>
+      <a href="#all-models">Модели</a>
+      <a href="#origin">Источники</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <section class="hero band" id="curve" aria-labelledby="find">
+    <div class="wrap">
+      <div class="lead">
+        <h1 id="find">Как быстро растут возможности ИИ</h1>
+        <div>
+          <p id="find-sub">Все заметные модели с 2008 года, события вокруг них и прогноз на два года вперёд.</p>
+          <p id="stamp" class="small">Загружаю данные…</p>
+        </div>
+      </div>
+      <div class="tabs" role="group" aria-label="Что показывает кривая" id="metric">
+        <button id="m-compute" data-v="compute" aria-pressed="true"><b>–</b><span>Мощность обучения</span></button>
+        <button id="m-metr" data-v="metr" aria-pressed="false"><b>–</b><span>Длина посильных задач</span></button>
+        <button id="m-eci" data-v="eci" aria-pressed="false"><b>–</b><span>Индекс способностей</span></button>
+      </div>
+      <div class="ctl">
+        <button id="play" class="play" type="button">Проиграть с начала</button>
+        <div class="seg" role="group" aria-label="Период" id="range">
+          <button id="r-2008" data-v="2008" aria-pressed="true">С 2008</button>
+          <button id="r-2018" data-v="2018" aria-pressed="false">С 2018</button>
+          <button id="r-2025" data-v="2025" aria-pressed="false">С 2025</button>
+        </div>
+        <div class="seg" role="group" aria-label="Окраска нитей" id="mode">
+          <button id="c-time" data-v="time" aria-pressed="true">По времени</button>
+          <button id="c-labs" data-v="labs" aria-pressed="false">По лабораториям</button>
+        </div>
+        <div class="dye" role="group" aria-label="Палитра" id="palette">
+          <button id="p-neon" data-v="neon" aria-pressed="true"><i style="background:linear-gradient(90deg,#19e3ff,#4d7dff,#ff3d9a,#ffe14d)"></i>Неон</button>
+          <button id="p-sunset" data-v="sunset" aria-pressed="false"><i style="background:linear-gradient(90deg,#3a1c8c,#c2185b,#ff4b1f,#ff9a00)"></i>Закат</button>
+          <button id="p-fire" data-v="fire" aria-pressed="false"><i style="background:linear-gradient(90deg,#0d0d0d,#8f1402,#e82c07,#ff5a1f)"></i>Огонь</button>
+          <button id="p-ocean" data-v="ocean" aria-pressed="false"><i style="background:linear-gradient(90deg,#062b4f,#0077b6,#00a896,#ff6b4a)"></i>Океан</button>
+          <button id="p-spectrum" data-v="spectrum" aria-pressed="false"><i style="background:linear-gradient(90deg,#e4002b,#ff7a00,#e0b000,#00a35c,#0a84d6,#6a3fd6)"></i>Спектр</button>
+        </div>
+      </div>
+      <div class="stage"><canvas id="chart" role="img" aria-label="Кривая развития ИИ с моделями, событиями и прогнозом. События по порядку листаются кнопками ниже, все данные есть в журнале и таблице моделей."></canvas></div>
+      <div class="legend" id="legend"></div>
+      <div id="picked" class="picked" hidden>
+        <div id="picked-body" aria-live="polite"></div>
+        <div class="step">
+          <button id="prev" type="button">Раньше</button>
+          <button id="next" type="button">Позже</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band live" aria-label="Прямо сейчас">
+    <div class="wrap">
+      <div><b id="n-models">–</b><span>моделей под наблюдением</span> <em id="n-fresh"></em></div>
+      <div><b id="n-days">–</b><span id="n-top"></span></div>
+      <div><b id="n-task">–</b><span>такая задача уже посильна ИИ. Прогноз, растёт на ваших глазах</span></div>
+    </div>
+  </section>
+
+  <section class="band" id="report-day" aria-label="Последняя сводка">
+    <div class="wrap" id="report"><p class="soft">Загружаю сводку…</p></div>
+  </section>
+
+  <section class="band zone" id="forecast-dates" aria-labelledby="h-forecast">
+    <div class="wrap">
+      <h2 id="h-forecast">Когда модели дорастут до больших задач</h2>
+      <p class="intro">Перед вами рабочий год человека, одна клетка – один рабочий день. Закрашено столько, сколько работы в самой большой задаче, посильной модели. Посильной считается задача, которую модель решает в половине попыток.</p>
+      <div class="grow">
+        <div class="say">
+          <p id="g-kind" class="soft"></p>
+          <p id="g-date" class="g-date"></p>
+          <p id="g-lead"></p>
+          <p id="g-size" class="g-size"></p>
+          <p id="g-range" class="soft"></p>
+        </div>
+        <div class="drive">
+          <input id="g-time" type="range" min="0" max="1000" step="1" aria-label="Дата">
+          <div class="ends" id="g-years" aria-hidden="true"></div>
+          <div class="chips" role="group" aria-label="Перейти к дате" id="g-jump"></div>
+        </div>
+        <div class="yearbox">
+          <div id="g-year" class="g-year"></div>
+          <div class="legend"><span><i class="k1"></i>даже при медленном темпе</span><span><i class="k2"></i>если темп сохранится</span><span><i class="k3"></i>при быстром темпе</span><span><i class="k4"></i>где мы сегодня</span></div>
+        </div>
+      </div>
+      <h3>Можно ли верить этому прогнозу</h3>
+      <p class="intro">Тот же расчёт, но на данных годичной давности. Цветная зона – чего ждали, стрелка – что вышло. Стрелка в зоне значит, что прогноз сбылся.</p>
+      <div id="backtest" class="back"></div>
+    </div>
+  </section>
+
+  <section class="band" id="millennium" aria-labelledby="h-mill">
+    <div class="wrap">
+      <h2 id="h-mill">Семь задач тысячелетия</h2>
+      <p class="intro">Институт Клэя официально признал решённой только гипотезу Пуанкаре. Его правила требуют публикации и не менее двух лет проверки.</p>
+      <div id="mill" class="rows"></div>
+    </div>
+  </section>
+
+  <section class="band zone" id="records" aria-labelledby="h-bench">
+    <div class="wrap">
+      <h2 id="h-bench">Рекорды в тестах</h2>
+      <p class="intro">Каждый сосуд – тест, уровень – доля задач, которую решила лучшая модель. Полный сосуд значит, что тест исчерпан: новые модели он уже не различает. Нажмите на сосуд, чтобы узнать, что за задачи внутри.</p>
+      <div class="lab">
+        <p><span id="b-date" class="g-date"></span> <span id="b-sum" class="b-sum"></span></p>
+        <div class="drive">
+          <input id="b-time" type="range" min="0" max="1000" step="1" aria-label="Дата рекордов">
+          <div class="ends" id="b-years" aria-hidden="true"></div>
+          <div class="chips" role="group" aria-label="Время" id="b-jump"></div>
+        </div>
+      </div>
+      <div id="bench" class="shelf"></div>
+      <div id="b-info" class="b-info" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="band" id="journal" aria-labelledby="h-log">
+    <div class="wrap">
+      <h2 id="h-log">Журнал событий</h2>
+      <div class="tools">
+        <div class="chips" role="group" aria-label="Категория событий" id="cat"></div>
+        <label class="search">Найти в журнале <input id="eq" type="search" placeholder="Lean, OpenAI, взлом" autocomplete="off"></label>
+      </div>
+      <div id="log" class="rows"><p class="soft">Загружаю события…</p></div>
+      <button id="more" class="plain" type="button" hidden>Показать все</button>
+      <h3 id="h-pend">Ждёт подтверждения</h3>
+      <p class="intro">Новости без первоисточника. На кривую и в журнал не попадают, пока агент не найдёт подтверждение.</p>
+      <div id="pending" class="rows"></div>
+    </div>
+  </section>
+
+  <section class="band zone" id="all-models" aria-labelledby="h-models">
+    <div class="wrap">
+      <h2 id="h-models">Все модели</h2>
+      <div class="tools">
+        <div class="chips" role="group" aria-label="Порядок" id="sort">
+          <button id="s-new" data-v="new" aria-pressed="true">Сначала новые</button>
+          <button id="s-big" data-v="big" aria-pressed="false">Сначала самые мощные</button>
+        </div>
+        <label class="search">Найти модель <input id="q" type="search" placeholder="Claude, OpenAI, 2024" autocomplete="off"></label>
+      </div>
+      <table id="models" class="stack"></table>
+      <button id="more-models" class="plain" type="button" hidden>Показать ещё</button>
+      <p class="soft" id="models-note"></p>
+    </div>
+  </section>
+
+  <section class="band" id="origin" aria-labelledby="h-how">
+    <div class="wrap">
+      <h2 id="h-how">Откуда цифры</h2>
+      <dl class="how">
+        <div><dt>Модели, мощность и тесты</dt><dd><a href="https://epoch.ai/data/ai-models">Epoch AI</a>, лицензия CC BY 4.0. Это «заметные» модели, не все существующие. Лаборатории всё реже раскрывают мощность обучения, поэтому у половины моделей её нет, а у новых это часто оценка.</dd></div>
+        <div><dt>Длина задач</dt><dd><a id="metr-link" href="https://metr.org/">METR</a>. Это время, за которое задачу делает человек, а модель справляется с ней в половине попыток. <span id="metr-range">METR называет эти оценки весьма приблизительными.</span></dd></div>
+        <div><dt>Индекс способностей</dt><dd>Epoch Capabilities Index сводит десятки тестов в одну шкалу. Он показывает порядок и темп, но не «проценты до сильного ИИ».</dd></div>
+        <div><dt>Прогноз</dt><dd>Продолжение текущего тренда, а не предсказание. Коридор 80% не учитывает нехватку энергии и чипов, новые законы или смену подхода к обучению.</dd></div>
+        <div><dt>Статусы</dt><dd>«Подтверждено» значит, что есть первоисточник или независимая проверка. «Заявлено» значит, что проверки пока нет. «Спорно» значит, что источники противоречат друг другу.</dd></div>
+        <div><dt>Обновления</dt><dd>Каждое утро страницу дополняет агент: ищет новости, открывает первоисточники и пишет сводку. По воскресеньям он перепроверяет старые записи.</dd></div>
+      </dl>
+    </div>
+  </section>
+</main>
+<div id="tip" class="tip" hidden></div>
+<div id="card" class="card" role="dialog" aria-label="Модель" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="i18n.js"></script>
+<script src="threads.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
