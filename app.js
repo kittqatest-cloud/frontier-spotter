@@ -615,7 +615,7 @@ function choose(id, key, parse, after) {
 }
 const redraw = {
   events: () => { drawChart(); pick(state.picked); drawLog(); }, reports: drawReport, millennium: drawMill, pending: drawPending,
-  models: () => { drawFinding(); drawChart(); drawModels(); drawLive(); },
+  models: () => { drawFinding(); drawChart(); drawModels(); drawLive(); drawNotes(); },
 };
 
 async function connect() {
