@@ -49,6 +49,11 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
           <p id="stamp" class="small">Загружаю данные…</p>
         </div>
       </div>
+      <div class="live" role="group" aria-label="Прямо сейчас">
+        <div class="main"><b id="n-models" class="odo"></b><p>моделей под наблюдением</p><em id="n-fresh"></em></div>
+        <div><b id="n-days" class="odo"></b><p id="n-top"></p></div>
+        <div><b id="n-task" class="odo"></b><p>такая задача уже посильна ИИ. Прогноз, растёт на ваших глазах</p></div>
+      </div>
       <div class="tabs" role="group" aria-label="Что показывает кривая" id="metric">
         <button id="m-compute" data-v="compute" aria-pressed="true"><b>–</b><span>Мощность обучения</span></button>
         <button id="m-metr" data-v="metr" aria-pressed="false"><b>–</b><span>Длина посильных задач</span></button>
@@ -82,14 +87,6 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
           <button id="next" type="button">Позже</button>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section class="band live" aria-label="Прямо сейчас">
-    <div class="wrap">
-      <div><b id="n-models">–</b><span>моделей под наблюдением</span> <em id="n-fresh"></em></div>
-      <div><b id="n-days">–</b><span id="n-top"></span></div>
-      <div><b id="n-task">–</b><span>такая задача уже посильна ИИ. Прогноз, растёт на ваших глазах</span></div>
     </div>
   </section>
 

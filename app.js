@@ -117,30 +117,50 @@ function slideMark(id) { // one mark travels between the buttons of a group
 const GROUPS = ["metric", "range", "mode", "palette", "lang"];
 
 // ---------- live figures: only numbers that are true at this very second ----------
-const ticker = { shown: 0, raf: 0 };
-function roll(to) {
-  const from = ticker.shown, began = performance.now(), ms = still.matches ? 0 : from ? 900 : 1800;
-  cancelAnimationFrame(ticker.raf);
-  const step = (now) => {
-    const k = ms ? Math.min(1, (now - began) / ms) : 1;
-    ticker.shown = Math.round(from + (to - from) * (1 - (1 - k) ** 4));
-    $("n-models").textContent = ru(ticker.shown, 0);
-    if (k < 1) ticker.raf = requestAnimationFrame(step);
-  };
-  ticker.raf = requestAnimationFrame(step);
+// An odometer: every digit is a drum that rolls to its number. parts is a list of digits ("056") and small words.
+function odo(node, parts, first) {
+  const shape = parts.map((p) => (/^\d+$/.test(p) ? "d" + p.length : p)).join("|");
+  if (node.shape !== shape) {
+    node.shape = shape;
+    node.drums = [];
+    node.replaceChildren(...parts.flatMap((p) => {
+      if (!/^\d+$/.test(p)) { const w = el("i", p.trim().length > 1 || /[^\s.,]/.test(p) ? "unit" : "gap", p); return [w]; }
+      return [...p].map(() => { const d = el("span", "drum"), roll = el("span", "roll"); roll.append(...[..."01234567890"].map((n) => el("span", "", n))); d.append(roll); d.at = 0; node.drums.push(d); return d; });
+    }));
+    for (const k of node.children) k.setAttribute("aria-hidden", "true");
+    node.offsetWidth; // the drums start from zero, so the first number rolls in
+  }
+  const digits = parts.filter((p) => /^\d+$/.test(p)).join("");
+  node.drums.forEach((d, i) => {
+    const to = +digits[i], roll = d.firstChild;
+    if (d.at === to) return;
+    const ms = still.matches ? 0 : first ? 1100 + i * 260 : 420, over = !first && d.at === 9 && to === 0;
+    roll.style.transition = `transform ${ms}ms cubic-bezier(.25, .9, .3, 1)`;
+    roll.style.transform = `translateY(${(-(over ? 10 : to) * 100) / 11}%)`;
+    d.at = to;
+    clearTimeout(d.snap);
+    if (over) d.snap = setTimeout(() => { roll.style.transition = "none"; roll.style.transform = "translateY(0)"; }, ms + 30); // nine rolls on to zero, never back
+  });
 }
+const thousands = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, " ").split(/( )/);
 function drawLive() {
-  const all = allModels(), month = new Date(Date.now() - 30 * 86400000).toLocaleDateString("sv"), fresh = all.filter((m) => m.d >= month).length;
-  if (all.length !== ticker.shown) roll(all.length); else $("n-models").textContent = ru(all.length, 0);
+  const all = allModels(), month = new Date(Date.now() - 30 * 86400000).toLocaleDateString("sv"), fresh = all.filter((m) => m.d >= month).length, n = $("n-models");
+  odo(n, thousands(all.length), !n.shape);
+  n.setAttribute("aria-label", ru(all.length, 0));
   $("n-fresh").textContent = fresh ? t("+{0} за 30 дней", fresh) : "";
-  const top = files.forecast.eci.last, days = Math.floor((Date.now() - dParse(top.d)) / 86400000);
-  $("n-days").textContent = days > 0 ? count(days, "день") : t("сегодня новый рекорд");
+  const top = files.forecast.eci.last, days = Math.max(0, Math.floor((Date.now() - dParse(top.d)) / 86400000)), d = $("n-days");
+  odo(d, [String(days).padStart(2, "0"), noun(days, "день")], !d.shape);
+  d.setAttribute("aria-label", count(days, "день"));
   $("n-top").textContent = t("без нового рекорда в индексе Epoch. Последний: {0}", top.n);
+  const now = taskNow();
+  if (now) $("n-task").setAttribute("aria-label", `${Math.floor(now)} ${t("ч")} ${Math.floor((now % 1) * 60)} ${t("мин")}`);
 }
+const taskNow = () => grow.r && Math.max(files.forecast.metr.last.v, grow.r.trend.at(Date.now()));
 function tickLive() {
-  if (!grow.r || document.hidden) return;
-  const h = Math.max(files.forecast.metr.last.v, grow.r.trend.at(Date.now())), whole = Math.floor(h), min = Math.floor((h - whole) * 60), sec = ((h - whole) * 60 - min) * 60;
-  $("n-task").textContent = `${whole} ${t("ч")} ${String(min).padStart(2, "0")} ${t("мин")} ${sec.toLocaleString(LOCALE[lang], { minimumFractionDigits: 2, maximumFractionDigits: 2, minimumIntegerDigits: 2 })} ${t("с")}`;
+  const h = document.hidden ? 0 : taskNow(), n = $("n-task");
+  if (!h) return;
+  const cs = Math.floor(h * 360000), two = (x) => String(x).padStart(2, "0");
+  odo(n, [String(Math.floor(cs / 360000)), t("ч"), two(Math.floor(cs / 6000) % 60), t("мин"), two(Math.floor(cs / 100) % 60), ",", two(cs % 100), t("с")], !n.shape);
 }
 
 // ---------- model card ----------
