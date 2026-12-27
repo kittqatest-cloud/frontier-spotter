@@ -433,7 +433,9 @@ function paint() { // the palette colours the whole page, not only the curve
   document.documentElement.dataset.dye = state.dye;
   r.setProperty("--acc", two(p.acc));
   r.setProperty("--zone", two(p.tint));
-  p.light.slice(0, 4).forEach((c, i) => r.setProperty("--t" + (i + 1), two([c, p.dark[i]])));
+  r.setProperty("--acc-d", p.acc[1]);
+  r.setProperty("--zone-d", `color-mix(in srgb, ${p.tint[1]} 55%, #14121b)`);
+  p.light.slice(0, 4).forEach((c, i) => { r.setProperty("--t" + (i + 1), two([c, p.dark[i]])); r.setProperty(`--t${i + 1}-d`, p.dark[i]); });
   threads.look({ palette: state.dye, mode: state.mode });
   drawLegend();
 }

@@ -4,25 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Frontier Spotter: AI progress monitor</title>
-<meta name="build" content="?b=b8f8d4c43e">
+<meta name="build" content="?b=3fe5bc64fe">
 <meta name="description" content="How fast AI is getting better: models, test records, incidents, proofs and a forecast. Updated every morning. In English, Ukrainian and Russian.">
 <meta property="og:title" content="Frontier Spotter: AI progress monitor">
 <meta property="og:description" content="How fast AI is getting better: models, test records, incidents, proofs and a forecast. Updated every morning. In English, Ukrainian and Russian.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#0c0c10">
+<meta name="theme-color" content="#faf7f0">
 <link rel="canonical" href="https://kittqatest-cloud.github.io/frontier-spotter/">
 <link rel="alternate" hreflang="en" href="https://kittqatest-cloud.github.io/frontier-spotter/?lang=en">
 <link rel="alternate" hreflang="uk" href="https://kittqatest-cloud.github.io/frontier-spotter/?lang=uk">
 <link rel="alternate" hreflang="ru" href="https://kittqatest-cloud.github.io/frontier-spotter/?lang=ru">
 <link rel="alternate" hreflang="x-default" href="https://kittqatest-cloud.github.io/frontier-spotter/">
 <link rel="alternate" type="application/rss+xml" title="Frontier Spotter" href="https://kittqatest-cloud.github.io/frontier-spotter/feed/en.xml">
-<link rel="preload" href="data/models.json?b=b8f8d4c43e" as="fetch" crossorigin>
+<link rel="preload" href="data/models.json?b=3fe5bc64fe" as="fetch" crossorigin>
 <meta property="og:url" content="https://kittqatest-cloud.github.io/frontier-spotter/">
 <meta property="og:image" content="https://kittqatest-cloud.github.io/frontier-spotter/og.png">
 <meta name="twitter:card" content="summary_large_image">
+<script src="v/8d457afd15/theme.js"></script>
 <link rel="stylesheet" href="fonts.css">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="v/0721e7f250/style.css">
+<link rel="stylesheet" href="v/8d457afd15/style.css">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -37,6 +38,7 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
   <div class="wrap">
     <a class="brand" href="#top"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="31" cy="31" r="12" fill="var(--dots)"/><circle cx="77" cy="31" r="12" fill="var(--dots)"/><circle cx="123" cy="31" r="12" fill="var(--dots)"/><circle cx="169" cy="31" r="12" fill="var(--dots)"/><circle cx="31" cy="77" r="12" fill="var(--dots)"/><circle cx="169" cy="77" r="12" fill="var(--dots)"/><circle cx="31" cy="123" r="12" fill="var(--dots)"/><circle cx="169" cy="123" r="12" fill="var(--dots)"/><circle cx="31" cy="169" r="12" fill="var(--dots)"/><circle cx="77" cy="169" r="12" fill="var(--dots)"/><circle cx="123" cy="169" r="12" fill="var(--dots)"/><circle cx="96" cy="96" r="61" fill="var(--bg)"/><path d="M140 140 L178 178" stroke="var(--t1)" stroke-width="23" stroke-linecap="round"/><circle cx="96" cy="96" r="53" fill="none" stroke="currentColor" stroke-width="16"/><circle cx="96" cy="96" r="25" fill="var(--acc)"/></svg><span>Frontier <b>Spotter</b></span></a>
     <div class="seg lang" role="group" aria-label="Язык" id="lang"><button id="l-uk" type="button" data-v="uk" lang="uk" aria-pressed="false">УКР</button><button id="l-en" type="button" data-v="en" lang="en" aria-pressed="false">EN</button><button id="l-ru" type="button" data-v="ru" lang="ru" aria-pressed="true">РУС</button></div>
+    <button class="theme" type="button" aria-label="Тёмная тема" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="moon" d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z" fill="currentColor"/><g class="sun" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/></g></svg></button>
     <div class="links">
       <a href="#top">Главная</a>
       <a href="#forecast-dates">Прогноз</a>
@@ -295,8 +297,8 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
 <div id="tip" class="tip" hidden></div>
 <div id="card" class="card" role="dialog" aria-label="Модель" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-<script src="v/0721e7f250/i18n.js"></script>
-<script src="v/0721e7f250/threads.js"></script>
-<script src="v/0721e7f250/app.js"></script>
+<script src="v/8d457afd15/i18n.js"></script>
+<script src="v/8d457afd15/threads.js"></script>
+<script src="v/8d457afd15/app.js"></script>
 </body>
 </html>
