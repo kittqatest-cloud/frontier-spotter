@@ -94,7 +94,17 @@ function shareNode(e) { // every event has a page of its own, so a link to it ca
   };
   return b;
 }
-const eventNode = (e) => rowNode("", timeNode(e.date), tx(e, "title"), tx(e, "text"), [statusNode(e.status), el("span", "cat", t(CAT_NAME[e.cat] || e.cat)), ...sources(e.src), shareNode(e)]);
+const caseUrl = (c) => `${document.querySelector("link[rel=canonical]") ? "" : SITE}c/${lang}/${c.id}.html`; // the pages of the cases live on the public site
+const deeper = (e) => files.cases ? files.cases.filter((c) => c.events.includes(e.id)).map((c) => { const a = el("a", "deep", t("Разбор")); a.href = caseUrl(c); return a; }) : [];
+function drawCases() {
+  $("case-list").replaceChildren(...files.cases.map((c) => {
+    const a = el("a", "case");
+    a.href = caseUrl(c);
+    a.append(el("b", "", c.figures[0].n), el("em", "", c.figures[0][lang]), el("strong", "", c.title[lang]), el("p", "", c.lead[lang]), el("small", "", t("{0}, видео {1} мин", cut(fmtDay.format(new Date(c.date))), c.videos[0].min)));
+    return a;
+  }));
+}
+const eventNode = (e) => rowNode("", timeNode(e.date), tx(e, "title"), tx(e, "text"), [statusNode(e.status), el("span", "cat", t(CAT_NAME[e.cat] || e.cat)), ...deeper(e), ...sources(e.src), shareNode(e)]);
 
 // ---------- tooltip ----------
 const tip = $("tip");
@@ -750,7 +760,7 @@ function speak() { // everything that carries words, in the chosen language
   writeFixed();
   press("lang", "lang");
   if (!files.meta) return;
-  drawNotes(); drawTabs(); drawFinding(); drawLegend(); drawForecast(); drawBench(); drawFilters(); drawModels(); drawChart(); drawLive(); tickLive();
+  drawNotes(); drawCases(); drawTabs(); drawFinding(); drawLegend(); drawForecast(); drawBench(); drawFilters(); drawModels(); drawChart(); drawLive(); tickLive();
   $("rss").href = `${SITE}feed/${lang}.xml`;
   $("play").textContent = t("Проиграть с начала");
   if (live.events.length) { pick(state.picked); drawLog(); }
@@ -771,7 +781,7 @@ async function start(saved) {
   if (!LOCALE[state.lang]) state.lang = firstLang();
   speak();
   paint();
-  const names = ["models", "bench", "eci", "metr", "forecast", "meta", "tr"];
+  const names = ["models", "bench", "eci", "metr", "forecast", "meta", "tr", "cases"];
   try {
     const got = await Promise.all(names.map((n) => fetch(`data/${n}.json`, { signal: AbortSignal.timeout(30000) }).then((r) => { if (!r.ok) throw new Error(n); return r.json(); })));
     files = Object.fromEntries(names.map((n, i) => [n, got[i]]));

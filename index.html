@@ -42,6 +42,7 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
       <a href="#curve">График</a>
       <a href="#forecast-dates">Прогноз</a>
       <a href="#records">Тесты</a>
+      <a href="#cases">Разборы</a>
       <a href="#journal">Журнал</a>
       <a href="#millennium">Задачи тысячелетия</a>
       <a href="#models">Модели</a>
@@ -157,7 +158,15 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
     </div>
   </section>
 
-  <section class="band zone" id="journal" aria-labelledby="h-log">
+  <section class="band zone" id="cases" aria-labelledby="h-cases">
+    <div class="wrap">
+      <h2 id="h-cases">Разборы громких историй</h2>
+      <p class="intro">Что случилось на самом деле, что подтверждено и о чём ещё спорят. В каждом разборе есть видео и ссылки на первоисточники.</p>
+      <div id="case-list" class="cases"></div>
+    </div>
+  </section>
+
+  <section class="band" id="journal" aria-labelledby="h-log">
     <div class="wrap">
       <h2 id="h-log">Журнал событий</h2>
       <div class="tools">
@@ -172,7 +181,7 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
     </div>
   </section>
 
-  <section class="band" id="millennium" aria-labelledby="h-mill">
+  <section class="band zone" id="millennium" aria-labelledby="h-mill">
     <div class="wrap">
       <h2 id="h-mill">Семь задач тысячелетия</h2>
       <p class="intro">Институт Клэя официально признал решённой только гипотезу Пуанкаре. Его правила требуют публикации и не менее двух лет проверки.</p>
@@ -180,7 +189,7 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
     </div>
   </section>
 
-  <section class="band zone" id="all-models" aria-labelledby="h-models">
+  <section class="band" id="all-models" aria-labelledby="h-models">
     <div class="wrap">
       <h2 id="h-models">Последние модели</h2>
       <div id="fresh" class="fresh"></div>
@@ -188,7 +197,7 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
     </div>
   </section>
 
-  <section class="band" id="origin" aria-labelledby="h-how">
+  <section class="band zone" id="origin" aria-labelledby="h-how">
     <div class="wrap">
       <h2 id="h-how">Откуда цифры</h2>
       <dl class="how">
