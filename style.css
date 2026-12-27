@@ -584,9 +584,9 @@ a.deep { font-weight: 600; color: var(--acc); }
 .reason { display: flex; gap: 12px; margin-top: 12px; max-width: 70ch; }
 .reason p { margin: 0 !important; font-size: 15px; line-height: 1.5; color: var(--ink2); }
 .reason b { color: var(--ink); font-weight: 600; }
-.dots { flex: none; display: flex; gap: 4px; padding-top: 7px; }
-.dots i { width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 18%, transparent); }
-.dots .on { background: var(--ink2); } .w3 .dots .on { background: var(--acc); }
+.reason .dots { flex: none; display: flex; gap: 4px; padding-top: 7px; }
+.reason .dots i { width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 18%, transparent); }
+.reason .dots .on { background: var(--ink2); } .w3 .dots .on { background: var(--acc); }
 .toggle { font: inherit; font-size: 15px; min-height: 44px; padding: 8px 18px; border-radius: 99px; border: 1px solid var(--line); background: none; color: var(--ink); cursor: pointer; align-self: end; }
 .toggle[aria-pressed=true] { background: var(--acc); border-color: var(--acc); color: var(--on); font-weight: 600; }
 .guess { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 56px; margin: 28px 0 40px; padding: 28px 32px 24px; border-radius: 28px; background: color-mix(in srgb, var(--acc) 11%, transparent); }

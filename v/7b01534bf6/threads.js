@@ -2,11 +2,11 @@
 // The curve as a bundle of strings on a canvas. The bundle follows the record line, opens into the
 // forecast corridor, ties a knot at the picked event and rings when plucked.
 const PALETTES = {
-  sunset: { name: "Закат", light: ["#3a1c8c", "#c2185b", "#ff4b1f", "#ff9a00"], dark: ["#8a7bff", "#ff4f93", "#ff6a3d", "#ffc23d"], acc: ["#c2185b", "#ff7a9f"], tint: ["#fff0ec", "#1d1319"] },
-  fire: { name: "Огонь", light: ["#0d0d0d", "#8f1402", "#e82c07", "#ff5a1f"], dark: ["#ffe9e2", "#ff9a7a", "#ff4a22", "#ff7a3d"], acc: ["#d12805", "#ff7350"], tint: ["#ffede7", "#1d1310"] },
-  ocean: { name: "Океан", light: ["#062b4f", "#0077b6", "#00a896", "#ff6b4a"], dark: ["#7cc4ff", "#2ea8ff", "#2fe0c0", "#ff8a6b"], acc: ["#006a9e", "#5cc8ff"], tint: ["#e6f5f5", "#0e1a20"] },
-  spectrum: { name: "Спектр", across: true, light: ["#e4002b", "#ff7a00", "#e0b000", "#00a35c", "#0a84d6", "#6a3fd6"], dark: ["#ff4766", "#ff9838", "#ffd23b", "#2fd88a", "#46aeff", "#a484ff"], acc: ["#0a5fb4", "#7db8ff"], tint: ["#f4f4f1", "#17171c"] },
-  neon: { name: "Неон", night: true, light: ["#19e3ff", "#4d7dff", "#ff3d9a", "#ffe14d"], dark: ["#19e3ff", "#4d7dff", "#ff3d9a", "#ffe14d"], acc: ["#ff6ab5", "#ff6ab5"], tint: ["#15151f", "#15151f"] },
+  sunset: { name: "Закат", light: ["#3a1c8c", "#c2185b", "#ff4b1f", "#ff9a00"], dark: ["#8a7bff", "#ff4f93", "#ff6a3d", "#ffc23d"], acc: ["#c2185b", "#ff7a9f"], tint: ["#f6e5dc", "#33282f"] },
+  fire: { name: "Огонь", light: ["#0d0d0d", "#8f1402", "#e82c07", "#ff5a1f"], dark: ["#ffe9e2", "#ff9a7a", "#ff4a22", "#ff7a3d"], acc: ["#d12805", "#ff7350"], tint: ["#f7e3d9", "#33292a"] },
+  ocean: { name: "Океан", light: ["#062b4f", "#0077b6", "#00a896", "#ff6b4a"], dark: ["#7cc4ff", "#2ea8ff", "#2fe0c0", "#ff8a6b"], acc: ["#006a9e", "#5cc8ff"], tint: ["#e2ede8", "#243039"] },
+  spectrum: { name: "Спектр", across: true, light: ["#e4002b", "#ff7a00", "#e0b000", "#00a35c", "#0a84d6", "#6a3fd6"], dark: ["#ff4766", "#ff9838", "#ffd23b", "#2fd88a", "#46aeff", "#a484ff"], acc: ["#0a5fb4", "#7db8ff"], tint: ["#efebe2", "#2a2b33"] },
+  neon: { name: "Неон", light: ["#19e3ff", "#4d7dff", "#ff3d9a", "#ffe14d"], dark: ["#19e3ff", "#4d7dff", "#ff3d9a", "#ffe14d"], acc: ["#c2185b", "#ff7dc0"], tint: ["#f0eadf", "#282a32"] },
 };
 const LABS = [
   { name: "OpenAI", org: /OpenAI/, model: /^(gpt|davinci|o\d)/i, c: ["#0b8f6a", "#22c08e"] },

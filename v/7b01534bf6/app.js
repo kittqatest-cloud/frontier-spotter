@@ -275,7 +275,7 @@ function drawLive() {
   d.setAttribute("aria-label", count(days, "день"));
   $("n-top").textContent = t("без нового рекорда в индексе Epoch. Последний: {0}", top.n);
   const now = taskNow();
-  if (now) $("n-means").textContent = t("столько у человека уходит на работу, с которой ИИ сегодня справится сам: {0}. Удаётся примерно каждая вторая попытка.", workSize(now));
+  if (now) $("n-means").textContent = t("рабочего времени человека, то есть {0}. Работу такого размера ИИ уже может сделать сам, но удаётся это примерно в половине попыток.", now < 160 ? t("{0} по 8 часов", count(Math.round(now / 8), "день")) : workSize(now));
   if (now) $("n-range").textContent = t("прогноз, возможный разброс: {0}", between(...["slow", "fast"].map((k) => workSize(Math.max(files.forecast.metr.last.v, grow.r[k].at(Date.now()))))));
   if (now) $("n-task").setAttribute("aria-label", `${Math.floor(now)} ${t("ч")} ${Math.floor((now % 1) * 60)} ${t("мин")}`);
 }
@@ -433,7 +433,9 @@ function paint() { // the palette colours the whole page, not only the curve
   document.documentElement.dataset.dye = state.dye;
   r.setProperty("--acc", two(p.acc));
   r.setProperty("--zone", two(p.tint));
-  p.light.slice(0, 4).forEach((c, i) => r.setProperty("--t" + (i + 1), two([c, p.dark[i]])));
+  r.setProperty("--acc-d", p.acc[1]);
+  r.setProperty("--zone-d", `color-mix(in srgb, ${p.tint[1]} 55%, #14121b)`);
+  p.light.slice(0, 4).forEach((c, i) => { r.setProperty("--t" + (i + 1), two([c, p.dark[i]])); r.setProperty(`--t${i + 1}-d`, p.dark[i]); });
   threads.look({ palette: state.dye, mode: state.mode });
   drawLegend();
 }
@@ -450,6 +452,7 @@ function pick(id) {
   if (i < 0) return;
   state.picked = list[i].id;
   $("picked-body").replaceChildren(eventNode(list[i]));
+  $("pick-n").textContent = i === list.length - 1 ? t("Событие {0} из {1}, самое новое", i + 1, list.length) : t("Событие {0} из {1}", i + 1, list.length);
   $("prev").disabled = i === 0;
   $("next").disabled = i === list.length - 1;
   $("prev").onclick = () => pick(list[i - 1].id);
