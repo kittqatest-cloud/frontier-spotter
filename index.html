@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Frontier Spotter: AI progress monitor</title>
-<meta name="build" content="?b=3d287e7cc8">
+<meta name="build" content="?b=97275df7fb">
 <meta name="description" content="How fast AI is getting better: models, test records, incidents, proofs and a forecast. Updated every morning. In English, Ukrainian and Russian.">
 <meta property="og:title" content="Frontier Spotter: AI progress monitor">
 <meta property="og:description" content="How fast AI is getting better: models, test records, incidents, proofs and a forecast. Updated every morning. In English, Ukrainian and Russian.">
@@ -17,13 +17,13 @@
 <link rel="alternate" hreflang="x-default" href="https://kittqatest-cloud.github.io/frontier-spotter/">
 <link rel="alternate" type="application/rss+xml" title="Frontier Spotter" href="https://kittqatest-cloud.github.io/frontier-spotter/feed/en.xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="data/models.json?b=3d287e7cc8" as="fetch" crossorigin>
+<link rel="preload" href="data/models.json?b=97275df7fb" as="fetch" crossorigin>
 <meta property="og:url" content="https://kittqatest-cloud.github.io/frontier-spotter/">
 <meta property="og:image" content="https://kittqatest-cloud.github.io/frontier-spotter/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;500;600;700&family=Fira+Sans+Extra+Condensed:wght@700;800&family=Fira+Sans:wght@400;500;600;700&display=swap">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="v/9192111110/style.css">
+<link rel="stylesheet" href="v/f619c2c4b6/style.css">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -137,6 +137,21 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
     <div class="wrap">
       <h1 id="h-forecast">Когда ИИ справится с большими задачами</h1>
       <p class="intro">Сетка – это рабочий год человека, одна клетка – один день. Цвет показывает, какую по длине работу ИИ может сделать сам. Закрашен месяц – значит, ИИ справляется с задачей, на которую у человека уходит месяц. Пока это удаётся ему примерно в каждой второй попытке.</p>
+      <div class="guess" id="guess" role="group" aria-labelledby="gs-q">
+        <div class="gs-ask">
+          <p class="soft">А вы как думаете?</p>
+          <h2 id="gs-q"></h2>
+          <div class="chips" id="gs-size" role="group" aria-label="Размер задачи"></div>
+        </div>
+        <div class="gs-play">
+          <p id="gs-date" class="gs-date" aria-live="polite"></p>
+          <input id="gs-time" type="range" min="0" max="100" step="1" aria-label="Ваша дата">
+          <div id="gs-track" class="gs-track" hidden></div>
+          <p id="gs-said" class="gs-said"></p>
+          <div class="gs-btns"><button id="gs-ok" class="plain" type="button">Сравнить с прогнозом</button><button id="gs-again" class="plain" type="button" hidden>Изменить ответ</button><button id="gs-share" class="plain" type="button" hidden>Поделиться</button></div>
+          <p class="soft gs-note">Ответ хранится только в вашем браузере, мы его не видим.</p>
+        </div>
+      </div>
       <div class="grow">
         <div class="say">
           <p id="g-kind" class="soft"></p>
@@ -212,6 +227,7 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
       </details>
       <div class="tools">
         <div class="chips" role="group" aria-label="Категория событий" id="cat"></div>
+        <button id="main-only" class="toggle" type="button" aria-pressed="false">Только самое важное</button>
         <label class="search">Найти в журнале <input id="eq" type="search" placeholder="Lean, OpenAI, взлом" autocomplete="off"></label>
       </div>
       <div id="log" class="rows"><p class="soft">Загружаю события…</p></div>
@@ -276,8 +292,8 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
 <div id="tip" class="tip" hidden></div>
 <div id="card" class="card" role="dialog" aria-label="Модель" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-<script src="v/9192111110/i18n.js"></script>
-<script src="v/9192111110/threads.js"></script>
-<script src="v/9192111110/app.js"></script>
+<script src="v/f619c2c4b6/i18n.js"></script>
+<script src="v/f619c2c4b6/threads.js"></script>
+<script src="v/f619c2c4b6/app.js"></script>
 </body>
 </html>
