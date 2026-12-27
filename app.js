@@ -230,7 +230,7 @@ function openCard(p, x, y) {
   const shut = el("button", "shut", "×"), foot = el("p", "soft"), about = live.events.filter((e) => key.length > 3 && flat(`${e.title} ${e.text}`).includes(key)).sort(byDate).slice(-2);
   shut.type = "button"; shut.setAttribute("aria-label", t("Закрыть")); shut.onclick = closeCard;
   const said = el("div", "said");
-  for (const e of about) { const b = el("button", "", tx(e, "title")); b.type = "button"; b.append(el("small", "", " " + t("в журнале"))); b.onclick = () => { closeCard(); pick(e.id); $("picked").scrollIntoView({ block: "center", behavior: still.matches ? "auto" : "smooth" }); }; said.append(b); }
+  for (const e of about) { const b = el("button", "", tx(e, "title")); b.type = "button"; b.append(el("small", "", " " + t("в журнале"))); b.onclick = () => { closeCard(); if (view.now !== "top") { location.hash = "e-" + e.id; return; } pick(e.id); $("picked").scrollIntoView({ block: "center", behavior: still.matches ? "auto" : "smooth" }); }; said.append(b); }
   if (m.u) foot.append(link(m.u, t("Открыть источник")), " ");
   if (!m.own) foot.append(t(known ? "Данные Epoch AI" : "Подробностей об этой модели в базе Epoch нет."));
   box.replaceChildren(shut, el("h3", "", m.n), el("p", "soft", [m.o && m.o.replace(/,(?=\S)/g, ", "), day(m.d)].filter(Boolean).join(", ")), dl, said, foot);
@@ -659,13 +659,6 @@ function nameButton(m) {
   b.onclick = (ev) => openCard(m, ev.clientX, ev.clientY);
   return b;
 }
-function drawFresh() {
-  $("fresh").replaceChildren(...allModels().sort(byNew).slice(0, 5).map((m) => {
-    const n = el("article"), what = m.c ? flop(m.c) : m.p ? `${t("Параметры")}: ${big(m.p)}` : t("мощность не раскрыта");
-    n.append(timeNode(m.d), nameButton(m), el("span", "", m.o.replace(/,(?=\S)/g, ", ")), el("span", "soft", what));
-    return n;
-  }));
-}
 function fill(id, list, now) { $(id).replaceChildren(...list.map(([v, name]) => { const o = el("option", "", name); o.value = v; o.selected = v === now; return o; })); }
 function drawFilters() {
   const all = allModels(), years = [...new Set(all.map((m) => m.d.slice(0, 4)))].sort().reverse();
@@ -675,7 +668,6 @@ function drawFilters() {
   $("f-known").checked = state.known;
 }
 function drawModels() {
-  drawFresh();
   const q = state.q.trim().toLowerCase();
   const all = allModels().filter((m) => (!q || `${m.n} ${m.o} ${m.d} ${m.t || ""}`.toLowerCase().includes(q)) && (!state.year || m.d.startsWith(state.year)) && (!state.known || m.c)
     && (!state.lab || (state.lab === "-" ? !labOf(m) : (labOf(m) || {}).name === state.lab))).sort((a, b) => (state.sort === "big" ? (b.c || 0) - (a.c || 0) : 0) || byNew(a, b));
@@ -721,17 +713,53 @@ function drawVersus() {
 }
 
 // ---------- views and links: #models opens the list, #e-ID opens an event ----------
+// The site is a set of pages in one document: the first page and one for each section. The address after # says which.
+const PAGES = ["top", "forecast-dates", "records", "cases", "journal", "millennium", "models"]; // in the order of the menu
+const NAMES = { top: "Главная", "forecast-dates": "Прогноз", records: "Тесты", cases: "Разборы", journal: "Журнал", millennium: "Задачи тысячелетия", models: "Модели", origin: "Откуда цифры" };
+const view = { now: "", spots: {}, clicked: false };
+function showPage(name) {
+  view.now = name;
+  $("home").hidden = name === "models";
+  $("view-models").hidden = name !== "models";
+  for (const s of document.querySelectorAll("#home > section")) s.hidden = s.classList.contains("page") ? s.id !== name : name !== "top";
+  const i = PAGES.indexOf(name), side = (id, to, text) => { $(id).hidden = !to; if (to) { $(id).href = "#" + to; $(id).textContent = text; } };
+  $("turn").hidden = name === "top";
+  side("turn-back", "top", "← " + t("Главная"));
+  side("turn-next", i > 0 && PAGES[i + 1], i > 0 && PAGES[i + 1] ? t("Дальше: {0}", t(NAMES[PAGES[i + 1]])) + " →" : "");
+  for (const a of document.querySelectorAll(".links a")) a.toggleAttribute("aria-current", a.hash === "#" + name);
+  const now = document.querySelector(".links a[aria-current]"), bar = now && now.parentElement;
+  if (now) bar.scrollLeft = now.offsetLeft - bar.offsetLeft - (bar.clientWidth - now.offsetWidth) / 2;
+  document.title = (name === "top" ? "" : t(NAMES[name]) + " | ") + "Frontier Spotter" + (name === "top" && document.querySelector("link[rel=canonical]") ? ": AI progress monitor" : "");
+}
 function route(first) {
-  const h = decodeURIComponent(location.hash.slice(1)), list = h === "models";
-  $("home").hidden = list;
-  $("view-models").hidden = !list;
-  document.querySelector('.links a[href="#models"]').toggleAttribute("aria-current", list);
-  if (list) { closeCard(); scrollTo(0, 0); return; }
-  if (h.startsWith("e-")) {
+  const h = decodeURIComponent(location.hash.slice(1)), event = h.startsWith("e-"), name = h === "all-models" ? "models" : NAMES[h] ? h : "top", was = view.now;
+  if (was && !view.clicked) view.spots[was] = scrollY;
+  showPage(name);
+  if (name !== was) {
+    closeCard();
+    if (name === "top") { threads.size(); GROUPS.forEach(slideMark); }
+    if (!first && !still.matches) document.querySelector(name === "models" ? "#view-models" : "#home").animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "ease-out" });
+    if (was || name !== "top") scrollTo(0, view.clicked ? 0 : view.spots[name] || 0); // a link opens a page from its start, the Back button returns to the old place
+  }
+  view.clicked = false;
+  if (event) {
     if (!live.events.some((e) => e.id === h.slice(2))) return;
     pick(h.slice(2));
     $("picked").scrollIntoView({ block: "center" });
-  } else if (h && $(h) && !first) $(h).scrollIntoView();
+  } else if (name === "top" && h && h !== "top" && $(h)) $(h).scrollIntoView();
+  else if (name === "top" && name === was && !first) scrollTo({ top: 0, behavior: still.matches ? "auto" : "smooth" });
+}
+function drawDoors() { // what waits behind each section, with a live figure
+  const last = files.bench.filter((b) => b.steps.length).map((b) => b.steps.at(-1).s), f = files.forecast.milestones[0];
+  const list = [
+    ["forecast-dates", month(f.trend), t("тогда ИИ, по прогнозу, справится с задачей на рабочий месяц")],
+    ["records", t("{0} из {1}", last.filter((s) => s >= .9).length, last.length), t("тестов решены на 90% и больше")],
+    ["cases", String(files.cases.length), t("громких историй: что подтверждено, а о чём спорят")],
+    ["journal", live.events.length ? ru(live.events.length, 0) : "…", t("событий, у каждого есть источник")],
+    ["millennium", String(live.millennium.length || 7), t("задач с премией в миллион: что решено, а что только заявлено")],
+    ["models", ru(allModels().length, 0), t("моделей: поиск, фильтры и сравнение")],
+  ];
+  $("door-list").replaceChildren(...list.map(([id, n, text]) => { const a = el("a", "door"); a.href = "#" + id; a.append(el("strong", "", t(NAMES[id])), el("b", "", n), el("p", "", text)); return a; }));
 }
 
 // ---------- start ----------
@@ -750,8 +778,8 @@ function choose(id, key, parse, after) {
   });
 }
 const redraw = {
-  events: () => { const cold = !live.shown; live.shown = true; drawChart(); pick(state.picked); drawLog(); if (cold && location.hash.startsWith("#e-")) route(); }, reports: drawReport, millennium: drawMill, pending: drawPending,
-  models: () => { drawFinding(); drawChart(); drawFilters(); drawModels(); drawLive(); drawNotes(); },
+  events: () => { const cold = !live.shown; live.shown = true; drawChart(); pick(state.picked); drawLog(); drawDoors(); if (cold && location.hash.startsWith("#e-")) route(); }, reports: drawReport, millennium: () => { drawMill(); drawDoors(); }, pending: drawPending,
+  models: () => { drawFinding(); drawChart(); drawFilters(); drawModels(); drawLive(); drawNotes(); drawDoors(); },
 };
 
 async function connect() {
@@ -795,6 +823,8 @@ function speak() { // everything that carries words, in the chosen language
   drawPending();
   const page = document.querySelector("link[rel=canonical]"); // on the public site a copied address keeps the language
   if (page && location.protocol.startsWith("http")) history.replaceState(null, "", "?lang=" + lang + location.hash);
+  drawDoors();
+  if (view.now) showPage(view.now);
   if (cardBox.model) openCard(cardBox.model, innerWidth, 200);
   for (const g of GROUPS) slideMark(g);
 }
@@ -829,6 +859,8 @@ async function start(saved) {
   $("f-year").onchange = (ev) => { state.year = ev.target.value; refilter(); };
   $("f-sort").onchange = (ev) => { state.sort = ev.target.value; refilter(); };
   $("f-known").onchange = (ev) => { state.known = ev.target.checked; refilter(); };
+  history.scrollRestoration = "manual";
+  document.addEventListener("click", (ev) => { const a = ev.target.closest('a[href^="#"]'); if (!a) return; view.clicked = true; view.spots[view.now] = scrollY; if (a.hash === location.hash) { ev.preventDefault(); route(); } });
   addEventListener("hashchange", () => route());
   route(true);
   $("q").addEventListener("input", (ev) => { state.q = ev.target.value; state.rows = 12; drawModels(); });
@@ -842,8 +874,6 @@ async function start(saved) {
   document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") closeCard(); });
   document.addEventListener("pointerdown", (ev) => { if (!$("card").hidden && !ev.target.closest("#card, #chart, button.name")) closeCard(); });
   document.fonts.ready.then(() => GROUPS.forEach(slideMark));
-  const here = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) for (const a of document.querySelectorAll(".links a")) a.toggleAttribute("aria-current", a.hash === "#" + e.target.id); }, { rootMargin: "-20% 0px -75% 0px" });
-  for (const s of document.querySelectorAll("#home > section[id]")) here.observe(s);
   threads.play();
   connect();
 }
