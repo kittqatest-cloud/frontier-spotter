@@ -177,8 +177,10 @@ function drawLive() {
   d.setAttribute("aria-label", count(days, "день"));
   $("n-top").textContent = t("без нового рекорда в индексе Epoch. Последний: {0}", top.n);
   const now = taskNow();
+  if (now) $("n-range").textContent = t("возможный разброс: {0}", between(...["slow", "fast"].map((k) => workSize(Math.max(files.forecast.metr.last.v, grow.r[k].at(Date.now()))))));
   if (now) $("n-task").setAttribute("aria-label", `${Math.floor(now)} ${t("ч")} ${Math.floor((now % 1) * 60)} ${t("мин")}`);
 }
+const between = (a, b) => { const x = a.match(/^([\d.,]+)(\D+)$/), y = b.match(/^([\d.,]+)(\D+)$/); return a === b ? a : x && y && x[2].slice(0, 5) === y[2].slice(0, 5) ? `${x[1]}–${b}` : `${a} – ${b}`; }; // "6–12 working days"
 const taskNow = () => grow.r && Math.max(files.forecast.metr.last.v, grow.r.trend.at(Date.now()));
 function tickLive() {
   const h = document.hidden ? 0 : taskNow(), n = $("n-task");
@@ -260,11 +262,24 @@ function drawFinding() {
   swap($("find"), title);
   swap($("find-sub"), sub);
 }
+const askUrl = () => `${document.querySelector("link[rel=canonical]") ? "" : SITE}about/${lang}.html`;
+function drawAsks() { // what each figure does not mean, under its own chart
+  for (const [id, key] of [["ask-chart", state.metric], ["ask-forecast", "forecast"], ["ask-bench", "bench"]]) {
+    if ($(id).dataset.now === key + lang) continue;
+    $(id).dataset.now = key + lang;
+    $(id).replaceChildren(...files.asks[key].map((x) => { const d = el("details"); d.append(el("summary", "", x[lang][0]), el("p", "", x[lang][1])); return d; }));
+  }
+  for (const a of document.querySelectorAll("a.about")) a.href = askUrl();
+}
 function drawTabs() {
   const f = files.forecast;
   $("m-compute").firstChild.textContent = t("×{0} в год", ru(f.compute.growth_per_year));
   $("m-metr").firstChild.textContent = t("×2 за {0} мес", ru(f.metr.doubling_months));
   $("m-eci").firstChild.textContent = t("+{0} в год", ru(f.eci.points_per_year, 0));
+  const span = (id, a, b, n) => { const s = $(id).querySelector("small") || $(id).appendChild(el("small")); s.textContent = t("разброс {0}–{1}", ru(a, n), ru(b, n)); };
+  span("m-compute", 10 ** f.compute.b_lo, 10 ** f.compute.b_hi);
+  span("m-metr", ...f.metr.doubling_ci);
+  span("m-eci", f.eci.b_lo, f.eci.b_hi, 0);
 }
 function drawLegend() {
   const item = (svg, text) => { const s = el("span"); s.innerHTML = `<svg width="22" height="14" aria-hidden="true">${svg}</svg>`; s.append(t(text)); return s; };
@@ -760,7 +775,7 @@ function speak() { // everything that carries words, in the chosen language
   writeFixed();
   press("lang", "lang");
   if (!files.meta) return;
-  drawNotes(); drawCases(); drawTabs(); drawFinding(); drawLegend(); drawForecast(); drawBench(); drawFilters(); drawModels(); drawChart(); drawLive(); tickLive();
+  drawNotes(); drawCases(); drawAsks(); drawTabs(); drawFinding(); drawLegend(); drawForecast(); drawBench(); drawFilters(); drawModels(); drawChart(); drawLive(); tickLive();
   $("rss").href = `${SITE}feed/${lang}.xml`;
   $("play").textContent = t("Проиграть с начала");
   if (live.events.length) { pick(state.picked); drawLog(); }
@@ -781,7 +796,7 @@ async function start(saved) {
   if (!LOCALE[state.lang]) state.lang = firstLang();
   speak();
   paint();
-  const names = ["models", "bench", "eci", "metr", "forecast", "meta", "tr", "cases"];
+  const names = ["models", "bench", "eci", "metr", "forecast", "meta", "tr", "cases", "asks"];
   try {
     const got = await Promise.all(names.map((n) => fetch(`data/${n}.json`, { signal: AbortSignal.timeout(30000) }).then((r) => { if (!r.ok) throw new Error(n); return r.json(); })));
     files = Object.fromEntries(names.map((n, i) => [n, got[i]]));
@@ -791,7 +806,7 @@ async function start(saved) {
   }
   $("q").value = state.q;
   $("eq").value = state.eq;
-  const curve = () => { drawFinding(); drawLegend(); drawChart(); pick(state.picked); };
+  const curve = () => { drawAsks(); drawFinding(); drawLegend(); drawChart(); pick(state.picked); };
   speak();
   setInterval(tickLive, 90);
   setInterval(drawLive, 60000);

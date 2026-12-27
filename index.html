@@ -46,7 +46,7 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
       <a href="#journal">Журнал</a>
       <a href="#millennium">Задачи тысячелетия</a>
       <a href="#models">Модели</a>
-      <a href="#origin">Источники</a>
+      <a class="about" href="#origin">О проекте</a>
     </div>
   </div>
 </nav>
@@ -64,7 +64,7 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
       <div class="live" role="group" aria-label="Прямо сейчас">
         <div class="main"><b id="n-models" class="odo"></b><p>моделей под наблюдением</p><em id="n-fresh"></em></div>
         <div><b id="n-days" class="odo"></b><p id="n-top"></p></div>
-        <div><b id="n-task" class="odo"></b><p>такая задача уже посильна ИИ. Прогноз, растёт на ваших глазах</p></div>
+        <div><b id="n-task" class="odo"></b><p>такая задача уже посильна ИИ. Прогноз, растёт на ваших глазах</p><em id="n-range"></em></div>
       </div>
     </div>
   </section>
@@ -103,6 +103,8 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
       </div>
       <div class="stage"><canvas id="chart" role="img" aria-label="Кривая развития ИИ с моделями, событиями и прогнозом. События по порядку листаются кнопками ниже, все данные есть в журнале и таблице моделей."></canvas></div>
       <div class="legend" id="legend"></div>
+      <p class="ask-title">Как это понимать</p>
+      <div class="asks" id="ask-chart"></div>
       <div id="picked" class="picked" hidden>
         <div id="picked-body" aria-live="polite"></div>
         <div class="step">
@@ -135,6 +137,8 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
           <div class="legend"><span><i class="k1"></i>даже при медленном темпе</span><span><i class="k2"></i>если темп сохранится</span><span><i class="k3"></i>при быстром темпе</span><span><i class="k4"></i>где мы сегодня</span></div>
         </div>
       </div>
+      <p class="ask-title">Как это понимать</p>
+      <div class="asks" id="ask-forecast"></div>
       <h3>Можно ли верить этому прогнозу</h3>
       <p class="intro">Тот же расчёт, но на данных годичной давности. Цветная зона – чего ждали, стрелка – что вышло. Стрелка в зоне значит, что прогноз сбылся.</p>
       <div id="backtest" class="back"></div>
@@ -155,6 +159,8 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
       </div>
       <div id="bench" class="shelf"></div>
       <div id="b-info" class="b-info" aria-live="polite"></div>
+      <p class="ask-title">Как это понимать</p>
+      <div class="asks" id="ask-bench"></div>
     </div>
   </section>
 
@@ -208,6 +214,7 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
         <div><dt>Статусы</dt><dd>«Подтверждено» значит, что есть первоисточник или независимая проверка. «Заявлено» значит, что проверки пока нет. «Спорно» значит, что источники противоречат друг другу.</dd></div>
         <div><dt>Обновления</dt><dd>Каждое утро страницу дополняет агент: ищет новости, открывает первоисточники и пишет сводку. По воскресеньям он перепроверяет старые записи.</dd></div>
       </dl>
+      <p><a class="plain about" href="#origin">Кто это делает и как мы проверяем</a></p>
     </div>
   </section>
 </main>
@@ -235,7 +242,7 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
 <footer class="band foot">
   <div class="wrap">
     <p><b>Frontier <i>Spotter</i></b></p>
-    <p>Монитор развития ИИ. Каждое утро его обновляет ИИ-агент, у каждой записи есть источник. Агент может ошибаться, поэтому важное проверяйте по ссылке.</p>
+    <p>Монитор развития ИИ. Каждое утро его обновляет ИИ-агент, у каждой записи есть источник. Агент может ошибаться, поэтому важное проверяйте по ссылке. <a class="about" href="#origin">О проекте</a></p>
     <p>Данные: <a href="https://epoch.ai/data">Epoch AI</a> (CC BY 4.0), <a href="https://metr.org/">METR</a>. <a id="rss" href="https://kittqatest-cloud.github.io/frontier-spotter/feed/en.xml">RSS</a>. <a href="#top">Наверх</a></p>
   </div>
 </footer>
