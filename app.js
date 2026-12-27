@@ -27,6 +27,7 @@ const live = { events: [], reports: [], millennium: [], pending: [], models: [] 
 let files = {};
 
 // ---------- formats ----------
+const BUILD = (document.querySelector("meta[name=build]") || { content: "" }).content; // "?b=…" on the public site: data of the same build as the page
 const dParse = (s) => new Date(s + "T00:00:00");
 let fmtDay, fmtMonth, fmtShort;
 function formats() {
@@ -837,13 +838,14 @@ async function start(saved) {
   if (!LOCALE[state.lang]) state.lang = firstLang();
   speak();
   paint();
+  choose("lang", "lang", String, () => { try { localStorage.setItem("lang", state.lang); } catch { /* private mode */ } speak(); });
   const names = ["models", "bench", "eci", "metr", "forecast", "meta", "tr", "cases", "asks", "fact"];
   try {
-    const got = await Promise.all(names.map((n) => fetch(`data/${n}.json`, { signal: AbortSignal.timeout(30000) }).then((r) => { if (!r.ok) throw new Error(n); return r.json(); })));
+    const got = await Promise.all(names.map((n) => fetch(`data/${n}.json${BUILD}`, AbortSignal.timeout ? { signal: AbortSignal.timeout(30000) } : {}).then((r) => { if (!r.ok) throw new Error(n); return r.json(); })));
     files = Object.fromEntries(names.map((n, i) => [n, got[i]]));
   } catch (e) {
     $("stamp").textContent = t("Данные не загрузились. Обнови страницу.");
-    return;
+    throw e;
   }
   $("q").value = state.q;
   $("eq").value = state.eq;
@@ -851,7 +853,6 @@ async function start(saved) {
   speak();
   setInterval(tickLive, 90);
   setInterval(drawLive, 60000);
-  choose("lang", "lang", String, () => { try { localStorage.setItem("lang", state.lang); } catch { /* private mode */ } speak(); });
   choose("metric", "metric", String, curve);
   choose("range", "start", Number, curve);
   const refilter = () => { state.rows = 12; drawModels(); };
@@ -876,9 +877,26 @@ async function start(saved) {
   document.fonts.ready.then(() => GROUPS.forEach(slideMark));
   threads.play();
   connect();
+  try { sessionStorage.removeItem("mended"); } catch { /* private mode */ }
+}
+// Files of two versions can meet in the cache of a browser. Then ask for fresh ones, once, and only after that say that something is wrong.
+async function mend(err) {
+  console.error(err);
+  let again = true;
+  try { again = sessionStorage.getItem("mended"); sessionStorage.setItem("mended", "1"); } catch { /* private mode: do not reload in a circle */ }
+  if (!again && document.querySelector("link[rel=canonical]")) {
+    const own = [location.pathname + location.search, ...[...document.querySelectorAll("script[src], link[rel=stylesheet]")].map((n) => n.src || n.href).filter((u) => u.startsWith(location.origin))];
+    await Promise.allSettled(own.map((u) => fetch(u, { cache: "reload" })));
+    return location.reload();
+  }
+  const bar = el("div", "broken"), b = el("button", "", t("Обновить"));
+  b.type = "button"; b.onclick = () => location.reload();
+  bar.append(el("span", "", `${t("Страница загрузилась не полностью.")} ${String(err && err.message || err).slice(0, 120)}`), b);
+  document.body.append(bar);
 }
 // a new version of the page keeps what the reader had chosen
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ ...state }));
-if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+const run = (saved) => start(saved).catch(mend);
+if (hot && hot.ready) hot.ready(run); else run((hot && hot.data) || {});
 }
