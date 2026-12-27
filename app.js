@@ -450,6 +450,7 @@ function pick(id) {
   if (i < 0) return;
   state.picked = list[i].id;
   $("picked-body").replaceChildren(eventNode(list[i]));
+  $("pick-n").textContent = i === list.length - 1 ? t("Событие {0} из {1}, самое новое", i + 1, list.length) : t("Событие {0} из {1}", i + 1, list.length);
   $("prev").disabled = i === 0;
   $("next").disabled = i === list.length - 1;
   $("prev").onclick = () => pick(list[i - 1].id);

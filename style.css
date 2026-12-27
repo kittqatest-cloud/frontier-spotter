@@ -608,3 +608,7 @@ a.deep { font-weight: 600; color: var(--acc); }
 .gs-play input { accent-color: var(--acc); }
 #gs-legend .prom-ends { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--ink2); }
 .n-more { display: block; width: fit-content; margin-top: 8px; font-size: 14px; color: var(--ink2); text-decoration: underline; text-underline-offset: 3px; }
+.picked { grid-template-columns: minmax(0, 1fr); }
+.pick-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.pick-head h3 { font-size: 24px; } .pick-head p { margin: 2px 0 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+@media (max-width: 700px) { .pick-head .step { width: 100%; } }

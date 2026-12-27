@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Frontier Spotter: AI progress monitor</title>
-<meta name="build" content="?b=fac562371e">
+<meta name="build" content="?b=b8f8d4c43e">
 <meta name="description" content="How fast AI is getting better: models, test records, incidents, proofs and a forecast. Updated every morning. In English, Ukrainian and Russian.">
 <meta property="og:title" content="Frontier Spotter: AI progress monitor">
 <meta property="og:description" content="How fast AI is getting better: models, test records, incidents, proofs and a forecast. Updated every morning. In English, Ukrainian and Russian.">
@@ -16,13 +16,13 @@
 <link rel="alternate" hreflang="ru" href="https://kittqatest-cloud.github.io/frontier-spotter/?lang=ru">
 <link rel="alternate" hreflang="x-default" href="https://kittqatest-cloud.github.io/frontier-spotter/">
 <link rel="alternate" type="application/rss+xml" title="Frontier Spotter" href="https://kittqatest-cloud.github.io/frontier-spotter/feed/en.xml">
-<link rel="preload" href="data/models.json?b=fac562371e" as="fetch" crossorigin>
+<link rel="preload" href="data/models.json?b=b8f8d4c43e" as="fetch" crossorigin>
 <meta property="og:url" content="https://kittqatest-cloud.github.io/frontier-spotter/">
 <meta property="og:image" content="https://kittqatest-cloud.github.io/frontier-spotter/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="fonts.css">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="v/19e42ac252/style.css">
+<link rel="stylesheet" href="v/0721e7f250/style.css">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -116,11 +116,15 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
       <p class="ask-title">Как это понимать</p>
       <div class="asks" id="ask-chart"></div>
       <div id="picked" class="picked" hidden>
-        <div id="picked-body" aria-live="polite"></div>
-        <div class="step">
-          <button id="prev" type="button">Раньше</button>
-          <button id="next" type="button">Позже</button>
+        <div class="pick-head">
+          <div><h3>Листайте события</h3><p id="pick-n" class="soft"></p></div>
+          <div class="step" role="group" aria-label="Листайте события">
+            <button id="prev" type="button">← Предыдущее</button>
+            <button id="next" type="button">Следующее →</button>
+          </div>
         </div>
+        <div id="picked-body" aria-live="polite"></div>
+        <a class="n-more" href="#journal">Все события списком – в журнале</a>
       </div>
     </div>
   </section>
@@ -291,8 +295,8 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
 <div id="tip" class="tip" hidden></div>
 <div id="card" class="card" role="dialog" aria-label="Модель" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-<script src="v/19e42ac252/i18n.js"></script>
-<script src="v/19e42ac252/threads.js"></script>
-<script src="v/19e42ac252/app.js"></script>
+<script src="v/0721e7f250/i18n.js"></script>
+<script src="v/0721e7f250/threads.js"></script>
+<script src="v/0721e7f250/app.js"></script>
 </body>
 </html>
