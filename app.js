@@ -275,7 +275,8 @@ function drawLive() {
   d.setAttribute("aria-label", count(days, "день"));
   $("n-top").textContent = t("без нового рекорда в индексе Epoch. Последний: {0}", top.n);
   const now = taskNow();
-  if (now) $("n-range").textContent = t("возможный разброс: {0}", between(...["slow", "fast"].map((k) => workSize(Math.max(files.forecast.metr.last.v, grow.r[k].at(Date.now()))))));
+  if (now) $("n-means").textContent = t("столько у человека уходит на работу, с которой ИИ сегодня справится сам: {0}. Удаётся примерно каждая вторая попытка.", workSize(now));
+  if (now) $("n-range").textContent = t("прогноз, возможный разброс: {0}", between(...["slow", "fast"].map((k) => workSize(Math.max(files.forecast.metr.last.v, grow.r[k].at(Date.now()))))));
   if (now) $("n-task").setAttribute("aria-label", `${Math.floor(now)} ${t("ч")} ${Math.floor((now % 1) * 60)} ${t("мин")}`);
 }
 const between = (a, b) => { const x = a.match(/^([\d.,]+)(\D+)$/), y = b.match(/^([\d.,]+)(\D+)$/); return a === b ? a : x && y && x[2].slice(0, 5) === y[2].slice(0, 5) ? `${x[1]}–${b}` : `${a} – ${b}`; }; // "6–12 working days"

@@ -22,7 +22,7 @@ const ACCESS = {
 
 const SITE = "https://kittqatest-cloud.github.io/frontier-spotter/";
 const $ = (id) => document.getElementById(id);
-const state = { metric: "compute", start: 2008, cat: "all", allEvents: false, q: "", eq: "", sort: "new", rows: 12, picked: null, dye: "neon", mode: "time", lang: "", lab: "", year: "", known: false, pair: [] };
+const state = { metric: "compute", start: 2008, cat: "all", allEvents: false, main: false, q: "", eq: "", sort: "new", rows: 12, picked: null, dye: "neon", mode: "time", lang: "", lab: "", year: "", known: false, pair: [] };
 const live = { events: [], reports: [], millennium: [], pending: [], models: [] };
 let files = {};
 
@@ -116,7 +116,93 @@ function drawCases() {
     return a;
   }));
 }
-const eventNode = (e) => rowNode("", timeNode(e.date), tx(e, "title"), tx(e, "text"), [statusNode(e.status), el("span", "cat", t(CAT_NAME[e.cat] || e.cat)), ...deeper(e), ...sources(e.src), shareNode(e)]);
+// A loud claim has a path: claimed, then confirmed or disputed, with the days between.
+const daysApart = (a, b) => Math.round((dParse(b) - dParse(a)) / 86400000);
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+function fateNode(e) {
+  if (!e.hist || !e.hist.length) return null;
+  const box = el("ol", "fate"), last = e.hist.at(-1);
+  e.hist.forEach((h, i) => {
+    const li = el("li", h.s), gap = i ? daysApart(e.hist[i - 1].d, h.d) : 0;
+    li.append(el("b", "", t(STATUS[h.s])), el("span", "", day(h.d) + (i ? ", " + (gap ? t("через {0}", count(gap, "день")) : t("в тот же день")) : "")));
+    box.append(li);
+  });
+  if (last.s === "claimed") {
+    const li = el("li", "wait"), n = daysApart(last.d, today());
+    li.append(el("b", "", t("Ждёт проверки")), el("span", "", n > 0 ? count(n, "день") : t("первый день")));
+    box.append(li);
+  }
+  return box;
+}
+const WEIGHT = { 1: "Деталь", 2: "Заметное событие", 3: "Меняет картину" };
+function whyNode(w) { // one plain sentence and three dots of importance
+  const p = el("div", "reason w" + w.n), dots = el("span", "dots");
+  dots.setAttribute("role", "img");
+  dots.setAttribute("aria-label", t("Важность: {0} из 3. {1}", w.n, t(WEIGHT[w.n])));
+  dots.title = t(WEIGHT[w.n]);
+  dots.append(...[1, 2, 3].map((i) => el("i", i <= w.n ? "on" : "")));
+  const s = el("p");
+  s.append(el("b", "", t("Почему это важно") + ": "), w[lang]);
+  p.append(dots, s);
+  return p;
+}
+function eventNode(e) {
+  const row = rowNode("", timeNode(e.date), tx(e, "title"), tx(e, "text"), [statusNode(e.status), el("span", "cat", t(CAT_NAME[e.cat] || e.cat)), ...deeper(e), ...sources(e.src), shareNode(e)]), fate = fateNode(e);
+  if (fate) row.querySelector("p").after(fate);
+  const why = files.why && files.why[e.id];
+  if (why) row.querySelector("p").after(whyNode(why));
+  return row;
+}
+// Promises: the days left for those still running, the outcome for the rest.
+const PROMISE = { kept: "Сбылось", missed: "Не сбылось", unclear: "Итог неясен", waiting: "Ждём" };
+function promiseNode(p) {
+  const card = el("article", "prom " + p.status), now = today(), left = daysApart(now, p.due), late = p.status === "waiting" && left < 0;
+  card.id = "p-" + p.id;
+  card.append(el("p", "prom-who", p.who[lang]), el("h3", "", p.what[lang]));
+  if (p.status === "waiting" && !late) {
+    const big = el("p", "prom-left" + (left <= 31 ? " soon" : ""));
+    big.append(el("b", "", ru(left, 0)), el("span", "", left ? t("{0} до срока", noun(left, "день")) : t("срок сегодня")));
+    card.append(big);
+  } else {
+    const tag = el("p", "prom-end");
+    tag.append(el("b", "", t(late ? "Срок прошёл, итог проверяем" : PROMISE[p.status])));
+    if (p.own) tag.append(el("span", "", t("со слов компании")));
+    card.append(tag);
+  }
+  const bar = el("div", "prom-line"), fill = el("i"), all = daysApart(p.said, p.due), at = p.settled && p.settled < p.due ? p.settled : now;
+  fill.style.width = Math.max(2, Math.min(100, (daysApart(p.said, at) / all) * 100)) + "%";
+  bar.append(fill);
+  const ends = el("p", "prom-ends");
+  ends.append(el("span", "", t("Сказано {0}", day(p.said))), el("span", "", t("Срок {0}", day(p.due))));
+  card.append(bar, ends, el("p", "prom-now", p.now[lang]));
+  const src = el("p", "prom-src");
+  src.append(...p.src.map((s) => link(s.u, s.t)));
+  card.append(src);
+  return card;
+}
+function drawPromises() {
+  const all = files.promises, wait = all.filter((p) => p.status === "waiting").sort((a, b) => (a.due > b.due ? 1 : -1)), done = all.filter((p) => p.status !== "waiting").sort((a, b) => (a.settled < b.settled ? 1 : -1));
+  const n = (s) => all.filter((p) => p.status === s).length, names = { kept: "сбылись", missed: "не сбылись", unclear: "итог неясен", waiting: "ждут срока" };
+  $("prom-bar").replaceChildren(...Object.keys(names).filter(n).map((s) => { const d = el("div", s); d.style.flexGrow = n(s); d.append(el("b", "", n(s)), el("span", "", t(names[s]))); return d; }));
+  $("prom-wait").replaceChildren(...wait.map(promiseNode));
+  $("prom-done").replaceChildren(...done.map(promiseNode));
+}
+// How the claims ended, all together and by those who made them.
+function drawFate() {
+  const all = live.events.filter((e) => e.hist && e.hist.length), n = (list, s) => list.filter((e) => e.status === s).length;
+  $("fate").hidden = !all.length;
+  if (!all.length) return;
+  const parts = ["confirmed", "disputed", "claimed"], names = { confirmed: "подтвердились", disputed: "спорны", claimed: "ждут проверки" };
+  $("fate-bar").replaceChildren(...parts.filter((s) => n(all, s)).map((s) => { const p = el("div", s); p.style.flexGrow = n(all, s); p.append(el("b", "", n(all, s)), el("span", "", t(names[s]))); return p; }));
+  const who = new Map();
+  for (const e of all) for (const b of e.by || []) who.set(b, [...(who.get(b) || []), e]);
+  $("fate-who").replaceChildren(...[...who].sort((a, b) => b[1].length - a[1].length || (a[0] > b[0] ? 1 : -1)).map(([name, list]) => {
+    const tr = el("tr");
+    const th = el("th", "", t(name)); th.scope = "row";
+    tr.append(th, ...[list.length, ...parts.map((s) => n(list, s))].map((v) => el("td", v ? "" : "nil", v)));
+    return tr;
+  }));
+}
 
 // ---------- tooltip ----------
 const tip = $("tip");
@@ -189,7 +275,8 @@ function drawLive() {
   d.setAttribute("aria-label", count(days, "день"));
   $("n-top").textContent = t("без нового рекорда в индексе Epoch. Последний: {0}", top.n);
   const now = taskNow();
-  if (now) $("n-range").textContent = t("возможный разброс: {0}", between(...["slow", "fast"].map((k) => workSize(Math.max(files.forecast.metr.last.v, grow.r[k].at(Date.now()))))));
+  if (now) $("n-means").textContent = t("столько у человека уходит на работу, с которой ИИ сегодня справится сам: {0}. Удаётся примерно каждая вторая попытка.", workSize(now));
+  if (now) $("n-range").textContent = t("прогноз, возможный разброс: {0}", between(...["slow", "fast"].map((k) => workSize(Math.max(files.forecast.metr.last.v, grow.r[k].at(Date.now()))))));
   if (now) $("n-task").setAttribute("aria-label", `${Math.floor(now)} ${t("ч")} ${Math.floor((now % 1) * 60)} ${t("мин")}`);
 }
 const between = (a, b) => { const x = a.match(/^([\d.,]+)(\D+)$/), y = b.match(/^([\d.,]+)(\D+)$/); return a === b ? a : x && y && x[2].slice(0, 5) === y[2].slice(0, 5) ? `${x[1]}–${b}` : `${a} – ${b}`; }; // "6–12 working days"
@@ -515,7 +602,63 @@ function dial(b, g, fmt) {
   svg.append("circle").attr("cx", 165).attr("cy", 150).attr("r", 9).attr("fill", "var(--ink)");
   return svg.node();
 }
+// The reader's own date for the same tasks. It stays in the browser and is compared with the forecast.
+const guess = { size: 0, at: 0, all: {} };
+const G_LAST = 2036; // the far end of the slider means "later or never"
+const gStart = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth() + 1, 1); };
+const gMonths = () => (G_LAST - gStart().getFullYear()) * 12 - gStart().getMonth();
+const gDate = (i) => { const s = gStart(); return new Date(s.getFullYear(), s.getMonth() + i, 1); };
+const gIndex = (d) => { const s = gStart(); return (d.getFullYear() - s.getFullYear()) * 12 + d.getMonth() - s.getMonth(); };
+const capital = (s) => s.replace(/^./, (x) => x.toUpperCase());
+function gKeep() { try { localStorage.setItem("guess", JSON.stringify(guess.all)); } catch { /* private mode: the answer lives until the page closes */ } }
+function gWord(v) { return v === "never" ? t("позже 2035 года или никогда") : cut(fmtMonth.format(dParse(v))); }
+function gSpan(n) { const y = Math.floor(n / 12), m = n % 12; return [y && count(y, "год"), m && count(m, "месяц")].filter(Boolean).join(" "); }
+function drawGuess() {
+  const sizes = files.forecast.milestones, m = sizes[guess.size], mine = guess.all[m.hours], end = gMonths(), bar = $("gs-time"), names = ["Месяц", "Квартал", "Год"];
+  $("gs-q").textContent = t(["Когда ИИ сам справится с задачей, на которую у человека уходит рабочий месяц?", "Когда ИИ сам справится с задачей, на которую у человека уходит рабочий квартал?", "Когда ИИ сам справится с задачей, на которую у человека уходит рабочий год?"][guess.size]);
+  $("gs-size").replaceChildren(...names.map((n, i) => { const b = chip("gs-" + i, t(n), () => { guess.size = i; drawGuess(); $("gs-" + i).focus(); }); b.setAttribute("aria-pressed", i === guess.size); return b; }));
+  bar.max = end;
+  bar.hidden = $("gs-ok").hidden = !!mine;
+  $("gs-again").hidden = $("gs-share").hidden = $("gs-track").hidden = !mine;
+  const show = () => { const v = +bar.value; $("gs-date").textContent = capital(v >= end ? t("позже 2035 года или никогда") : cut(fmtMonth.format(gDate(v)))); bar.setAttribute("aria-valuetext", $("gs-date").textContent); };
+  if (!mine) {
+    bar.value = guess.at || Math.round(end / 2);
+    $("gs-said").textContent = "";
+    bar.oninput = () => { guess.at = +bar.value; show(); };
+    show();
+    $("gs-ok").onclick = () => {
+      const v = +bar.value, d = gDate(v), pad = (x) => String(x).padStart(2, "0");
+      guess.all[m.hours] = { d: v >= end ? "never" : `${d.getFullYear()}-${pad(d.getMonth() + 1)}-01`, on: today() };
+      gKeep(); drawGuess(); $("gs-again").focus();
+    };
+    return;
+  }
+  const never = mine.d === "never", my = never ? end : gIndex(dParse(mine.d)), [fast, mid, slow] = ["fast", "trend", "slow"].map((k) => gIndex(dParse(m[k]))), diff = my - mid, pos = (i) => Math.max(0, Math.min(100, (i / end) * 100)) + "%";
+  $("gs-date").textContent = capital(gWord(mine.d));
+  const zone = el("i", "zone"), line = el("i", "mid"), pin = el("i", "me");
+  zone.style.left = pos(fast); zone.style.width = `max(8px, calc(${pos(slow)} - ${pos(fast)}))`;
+  line.style.left = pos(mid); pin.style.left = pos(my);
+  const ends = el("p", "prom-ends"); ends.append(el("span", "", capital(cut(fmtMonth.format(gDate(0))))), el("span", "", t("позже 2035")));
+  const key = el("p", "gs-key"); key.append(el("span", "k-me", t("вы")), el("span", "k-zone", t("прогноз: {0}", cut(fmtMonth.format(dParse(m.trend))))));
+  $("gs-track").replaceChildren(zone, line, pin);
+  $("gs-track").after(...(($("gs-legend") && $("gs-legend").remove()), [Object.assign(el("div"), { id: "gs-legend" })]));
+  $("gs-legend").append(ends, key);
+  const verdict = never ? t("Вы намного осторожнее прогноза.") : my >= fast && my <= slow ? t("Вы почти сошлись с прогнозом: ваша дата внутри его разброса.") : diff > 0 ? t("Вы осторожнее прогноза на {0}.", gSpan(diff)) : t("Вы смелее прогноза на {0}.", gSpan(-diff));
+  $("gs-said").textContent = verdict + " " + t("Ответ от {0}", day(mine.on));
+  $("gs-again").onclick = () => { guess.at = my; delete guess.all[m.hours]; gKeep(); $("gs-legend").remove(); drawGuess(); $("gs-time").focus(); };
+  $("gs-share").onclick = async () => {
+    const b = $("gs-share"), url = `${SITE}?lang=${lang}#forecast-dates`, text = t("Мой прогноз: ИИ справится с задачей на рабочий {0} – {1}. По расчёту Frontier Spotter – {2}. А вы как думаете?", t(names[guess.size]).toLowerCase(), gWord(mine.d), cut(fmtMonth.format(dParse(m.trend))));
+    try {
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) return await navigator.share({ text, url });
+      await navigator.clipboard.writeText(text + " " + url);
+      b.textContent = t("Текст скопирован");
+    } catch (err) { if (err.name === "AbortError") return; $("gs-said").textContent = text + " " + url; return; }
+    setTimeout(() => { b.textContent = t("Поделиться"); }, 2200);
+  };
+}
 function drawForecast() {
+  if ($("gs-legend")) $("gs-legend").remove();
+  drawGuess();
   drawGrow();
   const f = files.forecast, names = { metr: "Длина задач", compute: "Мощность обучения", eci: "Индекс способностей" };
   $("backtest").replaceChildren(...["metr", "compute", "eci"].filter((k) => f[k].backtest).map((k) => {
@@ -631,7 +774,10 @@ function drawBench() {
 
 function drawLog() {
   const q = state.eq.trim().toLowerCase();
-  const found = live.events.filter((e) => !q || `${tx(e, "title")} ${tx(e, "text")} ${day(e.date)} ${(e.src || []).map((s) => s.t).join(" ")}`.toLowerCase().includes(q));
+  const top = (e) => !state.main || ((files.why || {})[e.id] || {}).n === 3;
+  $("main-only").setAttribute("aria-pressed", state.main);
+  $("main-only").onclick = () => { state.main = !state.main; state.allEvents = false; drawLog(); };
+  const found = live.events.filter(top).filter((e) => !q || `${tx(e, "title")} ${tx(e, "text")} ${day(e.date)} ${(e.src || []).map((s) => s.t).join(" ")}`.toLowerCase().includes(q));
   $("cat").replaceChildren(...[["all", "Все"], ...CATS].map(([k, name]) => {
     const b = el("button", "", `${t(name)} ${k === "all" ? found.length : found.filter((e) => e.cat === k).length}`);
     b.id = "c-" + k;
@@ -715,8 +861,8 @@ function drawVersus() {
 
 // ---------- views and links: #models opens the list, #e-ID opens an event ----------
 // The site is a set of pages in one document: the first page and one for each section. The address after # says which.
-const PAGES = ["top", "forecast-dates", "records", "cases", "journal", "millennium", "models"]; // in the order of the menu
-const NAMES = { top: "Главная", "forecast-dates": "Прогноз", records: "Тесты", cases: "Разборы", journal: "Журнал", millennium: "Задачи тысячелетия", models: "Модели", origin: "Откуда цифры" };
+const PAGES = ["top", "forecast-dates", "records", "cases", "promises", "journal", "millennium", "models"]; // in the order of the menu
+const NAMES = { top: "Главная", "forecast-dates": "Прогноз", records: "Тесты", cases: "Разборы", promises: "Обещания", journal: "Журнал", millennium: "Задачи тысячелетия", models: "Модели", origin: "Откуда цифры" };
 const view = { now: "", spots: {}, clicked: false };
 function showPage(name) {
   view.now = name;
@@ -756,6 +902,7 @@ function drawDoors() { // what waits behind each section, with a live figure
     ["forecast-dates", month(f.trend), t("тогда ИИ, по прогнозу, справится с задачей на рабочий месяц")],
     ["records", t("{0} из {1}", last.filter((s) => s >= .9).length, last.length), t("тестов решены на 90% и больше")],
     ["cases", String(files.cases.length), t("громких историй: что подтверждено, а о чём спорят")],
+    ["promises", String(files.promises.filter((p) => p.status === "waiting").length), t("обещаний ещё ждут своего срока: смотрите, сколько осталось")],
     ["journal", live.events.length ? ru(live.events.length, 0) : "…", t("событий, у каждого есть источник")],
     ["millennium", String(live.millennium.length || 7), t("задач с премией в миллион: что решено, а что только заявлено")],
     ["models", ru(allModels().length, 0), t("моделей: поиск, фильтры и сравнение")],
@@ -779,7 +926,7 @@ function choose(id, key, parse, after) {
   });
 }
 const redraw = {
-  events: () => { const cold = !live.shown; live.shown = true; drawChart(); pick(state.picked); drawLog(); drawDoors(); if (cold && location.hash.startsWith("#e-")) route(); }, reports: () => { drawReport(); drawFresh(); }, millennium: () => { drawMill(); drawDoors(); }, pending: drawPending,
+  events: () => { const cold = !live.shown; live.shown = true; drawChart(); pick(state.picked); drawLog(); drawFate(); drawDoors(); if (cold && location.hash.startsWith("#e-")) route(); }, reports: () => { drawReport(); drawFresh(); }, millennium: () => { drawMill(); drawDoors(); }, pending: drawPending,
   models: () => { drawFinding(); drawChart(); drawFilters(); drawModels(); drawLive(); drawNotes(); drawDoors(); },
 };
 
@@ -808,7 +955,7 @@ function drawFresh() {
   const late = Date.now() > new Date(last + "T00:00").getTime() + 36 * 3600000;
   out.hidden = false;
   out.classList.toggle("late", late);
-  out.textContent = t(late ? "Утреннее обновление задерживается. Последняя сводка: {0}." : "Последняя проверка новостей: {0}.", day(last));
+  out.textContent = t(late ? "Утреннее обновление задерживается. Последняя сводка: {0}" : "Последняя проверка новостей: {0}", day(last));
 }
 function drawNotes() {
   const meta = files.meta, last = files.forecast.metr.last;
@@ -824,10 +971,10 @@ function speak() { // everything that carries words, in the chosen language
   writeFixed();
   press("lang", "lang");
   if (!files.meta) return;
-  drawNotes(); drawFact(); drawCases(); drawAsks(); drawTabs(); drawFinding(); drawLegend(); drawForecast(); drawBench(); drawFilters(); drawModels(); drawChart(); drawLive(); tickLive();
+  drawNotes(); drawFact(); drawCases(); drawPromises(); drawAsks(); drawTabs(); drawFinding(); drawLegend(); drawForecast(); drawBench(); drawFilters(); drawModels(); drawChart(); drawLive(); tickLive();
   $("rss").href = `${SITE}feed/${lang}.xml`;
   $("play").textContent = t("Проиграть с начала");
-  if (live.events.length) { pick(state.picked); drawLog(); }
+  if (live.events.length) { pick(state.picked); drawLog(); drawFate(); }
   if (live.reports.length) { drawReport(); drawFresh(); }
   if (live.millennium.length) drawMill();
   drawPending();
@@ -844,11 +991,12 @@ async function start(saved) {
   if (!saved || !saved.dye) try { [state.dye, state.mode] = JSON.parse(localStorage.getItem("dye")) || [state.dye, state.mode]; } catch { /* keep the default */ }
   if (!PALETTES[state.dye]) state.dye = "neon";
   readFixed();
+  try { const g = JSON.parse(localStorage.getItem("guess")); if (g && typeof g === "object") guess.all = g; } catch { /* nothing saved */ }
   if (!LOCALE[state.lang]) state.lang = firstLang();
   speak();
   paint();
   choose("lang", "lang", String, () => { try { localStorage.setItem("lang", state.lang); } catch { /* private mode */ } speak(); });
-  const names = ["models", "bench", "eci", "metr", "forecast", "meta", "tr", "cases", "asks", "fact"];
+  const names = ["models", "bench", "eci", "metr", "forecast", "meta", "tr", "cases", "asks", "fact", "promises", "why"];
   try {
     const got = await Promise.all(names.map((n) => fetch(`data/${n}.json${BUILD}`, AbortSignal.timeout ? { signal: AbortSignal.timeout(30000) } : {}).then((r) => { if (!r.ok) throw new Error(n); return r.json(); })));
     files = Object.fromEntries(names.map((n, i) => [n, got[i]]));
