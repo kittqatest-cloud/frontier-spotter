@@ -116,7 +116,45 @@ function drawCases() {
     return a;
   }));
 }
-const eventNode = (e) => rowNode("", timeNode(e.date), tx(e, "title"), tx(e, "text"), [statusNode(e.status), el("span", "cat", t(CAT_NAME[e.cat] || e.cat)), ...deeper(e), ...sources(e.src), shareNode(e)]);
+// A loud claim has a path: claimed, then confirmed or disputed, with the days between.
+const daysApart = (a, b) => Math.round((dParse(b) - dParse(a)) / 86400000);
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+function fateNode(e) {
+  if (!e.hist || !e.hist.length) return null;
+  const box = el("ol", "fate"), last = e.hist.at(-1);
+  e.hist.forEach((h, i) => {
+    const li = el("li", h.s), gap = i ? daysApart(e.hist[i - 1].d, h.d) : 0;
+    li.append(el("b", "", t(STATUS[h.s])), el("span", "", day(h.d) + (i ? ", " + (gap ? t("через {0}", count(gap, "день")) : t("в тот же день")) : "")));
+    box.append(li);
+  });
+  if (last.s === "claimed") {
+    const li = el("li", "wait"), n = daysApart(last.d, today());
+    li.append(el("b", "", t("Ждёт проверки")), el("span", "", n > 0 ? count(n, "день") : t("первый день")));
+    box.append(li);
+  }
+  return box;
+}
+function eventNode(e) {
+  const row = rowNode("", timeNode(e.date), tx(e, "title"), tx(e, "text"), [statusNode(e.status), el("span", "cat", t(CAT_NAME[e.cat] || e.cat)), ...deeper(e), ...sources(e.src), shareNode(e)]), fate = fateNode(e);
+  if (fate) row.querySelector("p").after(fate);
+  return row;
+}
+// How the claims ended, all together and by those who made them.
+function drawFate() {
+  const all = live.events.filter((e) => e.hist && e.hist.length), n = (list, s) => list.filter((e) => e.status === s).length;
+  $("fate").hidden = !all.length;
+  if (!all.length) return;
+  const parts = ["confirmed", "disputed", "claimed"], names = { confirmed: "подтвердились", disputed: "спорны", claimed: "ждут проверки" };
+  $("fate-bar").replaceChildren(...parts.filter((s) => n(all, s)).map((s) => { const p = el("div", s); p.style.flexGrow = n(all, s); p.append(el("b", "", n(all, s)), el("span", "", t(names[s]))); return p; }));
+  const who = new Map();
+  for (const e of all) for (const b of e.by || []) who.set(b, [...(who.get(b) || []), e]);
+  $("fate-who").replaceChildren(...[...who].sort((a, b) => b[1].length - a[1].length || (a[0] > b[0] ? 1 : -1)).map(([name, list]) => {
+    const tr = el("tr");
+    const th = el("th", "", t(name)); th.scope = "row";
+    tr.append(th, ...[list.length, ...parts.map((s) => n(list, s))].map((v) => el("td", v ? "" : "nil", v)));
+    return tr;
+  }));
+}
 
 // ---------- tooltip ----------
 const tip = $("tip");
@@ -779,7 +817,7 @@ function choose(id, key, parse, after) {
   });
 }
 const redraw = {
-  events: () => { const cold = !live.shown; live.shown = true; drawChart(); pick(state.picked); drawLog(); drawDoors(); if (cold && location.hash.startsWith("#e-")) route(); }, reports: drawReport, millennium: () => { drawMill(); drawDoors(); }, pending: drawPending,
+  events: () => { const cold = !live.shown; live.shown = true; drawChart(); pick(state.picked); drawLog(); drawFate(); drawDoors(); if (cold && location.hash.startsWith("#e-")) route(); }, reports: () => { drawReport(); drawFresh(); }, millennium: () => { drawMill(); drawDoors(); }, pending: drawPending,
   models: () => { drawFinding(); drawChart(); drawFilters(); drawModels(); drawLive(); drawNotes(); drawDoors(); },
 };
 
@@ -801,6 +839,15 @@ async function connect() {
   }
 }
 
+// The date of the last finished run. Late means: no report for today by noon of the next day.
+function drawFresh() {
+  const last = live.reports.map((r) => r.date).sort().at(-1), out = $("fresh");
+  if (!last) return;
+  const late = Date.now() > new Date(last + "T00:00").getTime() + 36 * 3600000;
+  out.hidden = false;
+  out.classList.toggle("late", late);
+  out.textContent = t(late ? "Утреннее обновление задерживается. Последняя сводка: {0}" : "Последняя проверка новостей: {0}", day(last));
+}
 function drawNotes() {
   const meta = files.meta, last = files.forecast.metr.last;
   $("stamp").textContent = t("Обновлено {0}. Моделей в базе: {1}, мощность известна у {2}.", cut(fmtDay.format(new Date(meta.built))), ru(allModels().length, 0), ru(meta.with_compute, 0));
@@ -818,8 +865,8 @@ function speak() { // everything that carries words, in the chosen language
   drawNotes(); drawFact(); drawCases(); drawAsks(); drawTabs(); drawFinding(); drawLegend(); drawForecast(); drawBench(); drawFilters(); drawModels(); drawChart(); drawLive(); tickLive();
   $("rss").href = `${SITE}feed/${lang}.xml`;
   $("play").textContent = t("Проиграть с начала");
-  if (live.events.length) { pick(state.picked); drawLog(); }
-  if (live.reports.length) drawReport();
+  if (live.events.length) { pick(state.picked); drawLog(); drawFate(); }
+  if (live.reports.length) { drawReport(); drawFresh(); }
   if (live.millennium.length) drawMill();
   drawPending();
   const page = document.querySelector("link[rel=canonical]"); // on the public site a copied address keeps the language

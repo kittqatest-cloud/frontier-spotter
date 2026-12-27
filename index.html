@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Frontier Spotter: AI progress monitor</title>
-<meta name="build" content="?b=0386312a25">
+<meta name="build" content="?b=d5137add16">
 <meta name="description" content="How fast AI is getting better: models, test records, incidents, proofs and a forecast. Updated every morning. In English, Ukrainian and Russian.">
 <meta property="og:title" content="Frontier Spotter: AI progress monitor">
 <meta property="og:description" content="How fast AI is getting better: models, test records, incidents, proofs and a forecast. Updated every morning. In English, Ukrainian and Russian.">
@@ -17,13 +17,13 @@
 <link rel="alternate" hreflang="x-default" href="https://kittqatest-cloud.github.io/frontier-spotter/">
 <link rel="alternate" type="application/rss+xml" title="Frontier Spotter" href="https://kittqatest-cloud.github.io/frontier-spotter/feed/en.xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="data/models.json?b=0386312a25" as="fetch" crossorigin>
+<link rel="preload" href="data/models.json?b=d5137add16" as="fetch" crossorigin>
 <meta property="og:url" content="https://kittqatest-cloud.github.io/frontier-spotter/">
 <meta property="og:image" content="https://kittqatest-cloud.github.io/frontier-spotter/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;500;600;700&family=Fira+Sans+Extra+Condensed:wght@700;800&family=Fira+Sans:wght@400;500;600;700&display=swap">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="v/3d855fb4c0/style.css">
+<link rel="stylesheet" href="v/78f16080c9/style.css">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -59,6 +59,7 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
         <div>
           <p>Все заметные модели с 2008 года, события вокруг них и прогноз на два года вперёд.</p>
           <p id="stamp" class="small">Загружаю данные…</p>
+          <p id="fresh" class="small fresh" hidden></p>
         </div>
       </div>
       <div class="live" role="group" aria-label="Прямо сейчас">
@@ -191,6 +192,11 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
   <section class="band page" id="journal" aria-labelledby="h-log" hidden>
     <div class="wrap">
       <h1 id="h-log">Журнал событий</h1>
+      <details id="fate" class="fates" hidden>
+        <summary><span class="fates-t">Чем кончились громкие заявления</span><span id="fate-bar" class="fate-bar"></span></summary>
+        <table><thead><tr><th scope="col">Кто заявил</th><th scope="col">Всего</th><th scope="col">Подтвердились</th><th scope="col">Спорны</th><th scope="col">Ждут</th></tr></thead><tbody id="fate-who"></tbody></table>
+        <p class="soft">Считаем заявления из журнала с сентября 2026 года. Если заявили двое, запись учтена у обоих. В математике «подтверждено» значит, что код доказательства независимо проверили. Разобрали ли люди саму статью, сказано в записи.</p>
+      </details>
       <div class="tools">
         <div class="chips" role="group" aria-label="Категория событий" id="cat"></div>
         <label class="search">Найти в журнале <input id="eq" type="search" placeholder="Lean, OpenAI, взлом" autocomplete="off"></label>
@@ -257,8 +263,8 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
 <div id="tip" class="tip" hidden></div>
 <div id="card" class="card" role="dialog" aria-label="Модель" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-<script src="v/3d855fb4c0/i18n.js"></script>
-<script src="v/3d855fb4c0/threads.js"></script>
-<script src="v/3d855fb4c0/app.js"></script>
+<script src="v/78f16080c9/i18n.js"></script>
+<script src="v/78f16080c9/threads.js"></script>
+<script src="v/78f16080c9/app.js"></script>
 </body>
 </html>
