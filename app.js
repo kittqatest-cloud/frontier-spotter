@@ -275,7 +275,7 @@ function drawLive() {
   d.setAttribute("aria-label", count(days, "день"));
   $("n-top").textContent = t("без нового рекорда в индексе Epoch. Последний: {0}", top.n);
   const now = taskNow();
-  if (now) $("n-means").textContent = t("столько у человека уходит на работу, с которой ИИ сегодня справится сам: {0}. Удаётся примерно каждая вторая попытка.", workSize(now));
+  if (now) $("n-means").textContent = t("рабочего времени человека, то есть {0}. Работу такого размера ИИ уже может сделать сам, но удаётся это примерно в половине попыток.", now < 160 ? t("{0} по 8 часов", count(Math.round(now / 8), "день")) : workSize(now));
   if (now) $("n-range").textContent = t("прогноз, возможный разброс: {0}", between(...["slow", "fast"].map((k) => workSize(Math.max(files.forecast.metr.last.v, grow.r[k].at(Date.now()))))));
   if (now) $("n-task").setAttribute("aria-label", `${Math.floor(now)} ${t("ч")} ${Math.floor((now % 1) * 60)} ${t("мин")}`);
 }
