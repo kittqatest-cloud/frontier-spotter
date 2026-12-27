@@ -116,7 +116,79 @@ function drawCases() {
     return a;
   }));
 }
-const eventNode = (e) => rowNode("", timeNode(e.date), tx(e, "title"), tx(e, "text"), [statusNode(e.status), el("span", "cat", t(CAT_NAME[e.cat] || e.cat)), ...deeper(e), ...sources(e.src), shareNode(e)]);
+// A loud claim has a path: claimed, then confirmed or disputed, with the days between.
+const daysApart = (a, b) => Math.round((dParse(b) - dParse(a)) / 86400000);
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+function fateNode(e) {
+  if (!e.hist || !e.hist.length) return null;
+  const box = el("ol", "fate"), last = e.hist.at(-1);
+  e.hist.forEach((h, i) => {
+    const li = el("li", h.s), gap = i ? daysApart(e.hist[i - 1].d, h.d) : 0;
+    li.append(el("b", "", t(STATUS[h.s])), el("span", "", day(h.d) + (i ? ", " + (gap ? t("через {0}", count(gap, "день")) : t("в тот же день")) : "")));
+    box.append(li);
+  });
+  if (last.s === "claimed") {
+    const li = el("li", "wait"), n = daysApart(last.d, today());
+    li.append(el("b", "", t("Ждёт проверки")), el("span", "", n > 0 ? count(n, "день") : t("первый день")));
+    box.append(li);
+  }
+  return box;
+}
+function eventNode(e) {
+  const row = rowNode("", timeNode(e.date), tx(e, "title"), tx(e, "text"), [statusNode(e.status), el("span", "cat", t(CAT_NAME[e.cat] || e.cat)), ...deeper(e), ...sources(e.src), shareNode(e)]), fate = fateNode(e);
+  if (fate) row.querySelector("p").after(fate);
+  return row;
+}
+// Promises: the days left for those still running, the outcome for the rest.
+const PROMISE = { kept: "Сбылось", missed: "Не сбылось", unclear: "Итог неясен", waiting: "Ждём" };
+function promiseNode(p) {
+  const card = el("article", "prom " + p.status), now = today(), left = daysApart(now, p.due), late = p.status === "waiting" && left < 0;
+  card.id = "p-" + p.id;
+  card.append(el("p", "prom-who", p.who[lang]), el("h3", "", p.what[lang]));
+  if (p.status === "waiting" && !late) {
+    const big = el("p", "prom-left" + (left <= 31 ? " soon" : ""));
+    big.append(el("b", "", ru(left, 0)), el("span", "", left ? t("{0} до срока", noun(left, "день")) : t("срок сегодня")));
+    card.append(big);
+  } else {
+    const tag = el("p", "prom-end");
+    tag.append(el("b", "", t(late ? "Срок прошёл, итог проверяем" : PROMISE[p.status])));
+    if (p.own) tag.append(el("span", "", t("со слов компании")));
+    card.append(tag);
+  }
+  const bar = el("div", "prom-line"), fill = el("i"), all = daysApart(p.said, p.due), at = p.settled && p.settled < p.due ? p.settled : now;
+  fill.style.width = Math.max(2, Math.min(100, (daysApart(p.said, at) / all) * 100)) + "%";
+  bar.append(fill);
+  const ends = el("p", "prom-ends");
+  ends.append(el("span", "", t("Сказано {0}", day(p.said))), el("span", "", t("Срок {0}", day(p.due))));
+  card.append(bar, ends, el("p", "prom-now", p.now[lang]));
+  const src = el("p", "prom-src");
+  src.append(...p.src.map((s) => link(s.u, s.t)));
+  card.append(src);
+  return card;
+}
+function drawPromises() {
+  const all = files.promises, wait = all.filter((p) => p.status === "waiting").sort((a, b) => (a.due > b.due ? 1 : -1)), done = all.filter((p) => p.status !== "waiting").sort((a, b) => (a.settled < b.settled ? 1 : -1));
+  const n = (s) => all.filter((p) => p.status === s).length, names = { kept: "сбылись", missed: "не сбылись", unclear: "итог неясен", waiting: "ждут срока" };
+  $("prom-bar").replaceChildren(...Object.keys(names).filter(n).map((s) => { const d = el("div", s); d.style.flexGrow = n(s); d.append(el("b", "", n(s)), el("span", "", t(names[s]))); return d; }));
+  $("prom-wait").replaceChildren(...wait.map(promiseNode));
+  $("prom-done").replaceChildren(...done.map(promiseNode));
+}
+// How the claims ended, all together and by those who made them.
+function drawFate() {
+  const all = live.events.filter((e) => e.hist && e.hist.length), n = (list, s) => list.filter((e) => e.status === s).length;
+  $("fate").hidden = !all.length;
+  if (!all.length) return;
+  const parts = ["confirmed", "disputed", "claimed"], names = { confirmed: "подтвердились", disputed: "спорны", claimed: "ждут проверки" };
+  $("fate-bar").replaceChildren(...parts.filter((s) => n(all, s)).map((s) => { const p = el("div", s); p.style.flexGrow = n(all, s); p.append(el("b", "", n(all, s)), el("span", "", t(names[s]))); return p; }));
+  const who = new Map();
+  for (const e of all) for (const b of e.by || []) who.set(b, [...(who.get(b) || []), e]);
+  $("fate-who").replaceChildren(...[...who].sort((a, b) => b[1].length - a[1].length || (a[0] > b[0] ? 1 : -1)).map(([name, list]) => {
+    const tr = el("tr");
+    const th = el("th", "", t(name)); th.scope = "row";
+    tr.append(th, ...[list.length, ...parts.map((s) => n(list, s))].map((v) => el("td", v ? "" : "nil", v)));
+    return tr;
+  }));
+}
 
 // ---------- tooltip ----------
 const tip = $("tip");
@@ -715,8 +787,8 @@ function drawVersus() {
 
 // ---------- views and links: #models opens the list, #e-ID opens an event ----------
 // The site is a set of pages in one document: the first page and one for each section. The address after # says which.
-const PAGES = ["top", "forecast-dates", "records", "cases", "journal", "millennium", "models"]; // in the order of the menu
-const NAMES = { top: "Главная", "forecast-dates": "Прогноз", records: "Тесты", cases: "Разборы", journal: "Журнал", millennium: "Задачи тысячелетия", models: "Модели", origin: "Откуда цифры" };
+const PAGES = ["top", "forecast-dates", "records", "cases", "promises", "journal", "millennium", "models"]; // in the order of the menu
+const NAMES = { top: "Главная", "forecast-dates": "Прогноз", records: "Тесты", cases: "Разборы", promises: "Обещания", journal: "Журнал", millennium: "Задачи тысячелетия", models: "Модели", origin: "Откуда цифры" };
 const view = { now: "", spots: {}, clicked: false };
 function showPage(name) {
   view.now = name;
@@ -756,6 +828,7 @@ function drawDoors() { // what waits behind each section, with a live figure
     ["forecast-dates", month(f.trend), t("тогда ИИ, по прогнозу, справится с задачей на рабочий месяц")],
     ["records", t("{0} из {1}", last.filter((s) => s >= .9).length, last.length), t("тестов решены на 90% и больше")],
     ["cases", String(files.cases.length), t("громких историй: что подтверждено, а о чём спорят")],
+    ["promises", String(files.promises.filter((p) => p.status === "waiting").length), t("обещаний ещё ждут своего срока: смотрите, сколько осталось")],
     ["journal", live.events.length ? ru(live.events.length, 0) : "…", t("событий, у каждого есть источник")],
     ["millennium", String(live.millennium.length || 7), t("задач с премией в миллион: что решено, а что только заявлено")],
     ["models", ru(allModels().length, 0), t("моделей: поиск, фильтры и сравнение")],
@@ -779,7 +852,7 @@ function choose(id, key, parse, after) {
   });
 }
 const redraw = {
-  events: () => { const cold = !live.shown; live.shown = true; drawChart(); pick(state.picked); drawLog(); drawDoors(); if (cold && location.hash.startsWith("#e-")) route(); }, reports: drawReport, millennium: () => { drawMill(); drawDoors(); }, pending: drawPending,
+  events: () => { const cold = !live.shown; live.shown = true; drawChart(); pick(state.picked); drawLog(); drawFate(); drawDoors(); if (cold && location.hash.startsWith("#e-")) route(); }, reports: () => { drawReport(); drawFresh(); }, millennium: () => { drawMill(); drawDoors(); }, pending: drawPending,
   models: () => { drawFinding(); drawChart(); drawFilters(); drawModels(); drawLive(); drawNotes(); drawDoors(); },
 };
 
@@ -801,6 +874,15 @@ async function connect() {
   }
 }
 
+// The date of the last finished run. Late means: no report for today by noon of the next day.
+function drawFresh() {
+  const last = live.reports.map((r) => r.date).sort().at(-1), out = $("fresh");
+  if (!last) return;
+  const late = Date.now() > new Date(last + "T00:00").getTime() + 36 * 3600000;
+  out.hidden = false;
+  out.classList.toggle("late", late);
+  out.textContent = t(late ? "Утреннее обновление задерживается. Последняя сводка: {0}" : "Последняя проверка новостей: {0}", day(last));
+}
 function drawNotes() {
   const meta = files.meta, last = files.forecast.metr.last;
   $("stamp").textContent = t("Обновлено {0}. Моделей в базе: {1}, мощность известна у {2}.", cut(fmtDay.format(new Date(meta.built))), ru(allModels().length, 0), ru(meta.with_compute, 0));
@@ -815,11 +897,11 @@ function speak() { // everything that carries words, in the chosen language
   writeFixed();
   press("lang", "lang");
   if (!files.meta) return;
-  drawNotes(); drawFact(); drawCases(); drawAsks(); drawTabs(); drawFinding(); drawLegend(); drawForecast(); drawBench(); drawFilters(); drawModels(); drawChart(); drawLive(); tickLive();
+  drawNotes(); drawFact(); drawCases(); drawPromises(); drawAsks(); drawTabs(); drawFinding(); drawLegend(); drawForecast(); drawBench(); drawFilters(); drawModels(); drawChart(); drawLive(); tickLive();
   $("rss").href = `${SITE}feed/${lang}.xml`;
   $("play").textContent = t("Проиграть с начала");
-  if (live.events.length) { pick(state.picked); drawLog(); }
-  if (live.reports.length) drawReport();
+  if (live.events.length) { pick(state.picked); drawLog(); drawFate(); }
+  if (live.reports.length) { drawReport(); drawFresh(); }
   if (live.millennium.length) drawMill();
   drawPending();
   const page = document.querySelector("link[rel=canonical]"); // on the public site a copied address keeps the language
@@ -839,7 +921,7 @@ async function start(saved) {
   speak();
   paint();
   choose("lang", "lang", String, () => { try { localStorage.setItem("lang", state.lang); } catch { /* private mode */ } speak(); });
-  const names = ["models", "bench", "eci", "metr", "forecast", "meta", "tr", "cases", "asks", "fact"];
+  const names = ["models", "bench", "eci", "metr", "forecast", "meta", "tr", "cases", "asks", "fact", "promises"];
   try {
     const got = await Promise.all(names.map((n) => fetch(`data/${n}.json${BUILD}`, AbortSignal.timeout ? { signal: AbortSignal.timeout(30000) } : {}).then((r) => { if (!r.ok) throw new Error(n); return r.json(); })));
     files = Object.fromEntries(names.map((n, i) => [n, got[i]]));
