@@ -96,11 +96,22 @@ function shareNode(e) { // every event has a page of its own, so a link to it ca
 }
 const caseUrl = (c) => `${document.querySelector("link[rel=canonical]") ? "" : SITE}c/${lang}/${c.id}.html`; // the pages of the cases live on the public site
 const deeper = (e) => files.cases ? files.cases.filter((c) => c.events.includes(e.id)).map((c) => { const a = el("a", "deep", t("Разбор")); a.href = caseUrl(c); return a; }) : [];
+function drawFact() {
+  const f = files.fact, src = $("fact-src"), pic = $("fact-pic");
+  $("fact-n").textContent = f.n[lang];
+  $("fact-text").textContent = f.text[lang];
+  src.textContent = `${t("Источник")}: ${f.src}`;
+  src.href = f.u;
+  pic.hidden = f.img === false; // the picture of the day could not be drawn
+  pic.href = `${document.querySelector("link[rel=canonical]") ? "" : SITE}img/fact/${lang}.jpg?${f.d}`;
+  pic.download = `frontier-spotter-${f.d}-${lang}.jpg`;
+}
 function drawCases() {
   $("case-list").replaceChildren(...files.cases.map((c) => {
     const a = el("a", "case");
     a.href = caseUrl(c);
-    a.append(el("b", "", c.figures[0].n), el("em", "", c.figures[0][lang]), el("strong", "", c.title[lang]), el("p", "", c.lead[lang]), el("small", "", t("{0}, видео {1} мин", cut(fmtDay.format(new Date(c.date))), c.videos[0].min)));
+    const art = el("img"); art.src = `art/${c.id}.svg`; art.alt = ""; art.loading = "lazy";
+    a.append(art, el("b", "", c.figures[0].n), el("em", "", c.figures[0][lang]), el("strong", "", c.title[lang]), el("p", "", c.lead[lang]), el("small", "", t("{0}, видео {1} мин", cut(fmtDay.format(new Date(c.date))), c.videos[0].min)));
     return a;
   }));
 }
@@ -775,7 +786,7 @@ function speak() { // everything that carries words, in the chosen language
   writeFixed();
   press("lang", "lang");
   if (!files.meta) return;
-  drawNotes(); drawCases(); drawAsks(); drawTabs(); drawFinding(); drawLegend(); drawForecast(); drawBench(); drawFilters(); drawModels(); drawChart(); drawLive(); tickLive();
+  drawNotes(); drawFact(); drawCases(); drawAsks(); drawTabs(); drawFinding(); drawLegend(); drawForecast(); drawBench(); drawFilters(); drawModels(); drawChart(); drawLive(); tickLive();
   $("rss").href = `${SITE}feed/${lang}.xml`;
   $("play").textContent = t("Проиграть с начала");
   if (live.events.length) { pick(state.picked); drawLog(); }
@@ -796,7 +807,7 @@ async function start(saved) {
   if (!LOCALE[state.lang]) state.lang = firstLang();
   speak();
   paint();
-  const names = ["models", "bench", "eci", "metr", "forecast", "meta", "tr", "cases", "asks"];
+  const names = ["models", "bench", "eci", "metr", "forecast", "meta", "tr", "cases", "asks", "fact"];
   try {
     const got = await Promise.all(names.map((n) => fetch(`data/${n}.json`, { signal: AbortSignal.timeout(30000) }).then((r) => { if (!r.ok) throw new Error(n); return r.json(); })));
     files = Object.fromEntries(names.map((n, i) => [n, got[i]]));

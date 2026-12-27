@@ -73,6 +73,15 @@ window.claude = { use: async (n) => n !== "db" ? null : { collection: (c) => ({ 
     <div class="wrap" id="report"><p class="soft">Загружаю сводку…</p></div>
   </section>
 
+  <section class="band fact-band" aria-labelledby="h-fact">
+    <div class="wrap fact">
+      <h2 id="h-fact">Факт дня</h2>
+      <b id="fact-n"></b>
+      <p id="fact-text"></p>
+      <p class="fact-side"><a id="fact-src" href="https://epoch.ai/data"></a><a id="fact-pic" class="plain" href="#top">Картинка для сторис</a></p>
+    </div>
+  </section>
+
   <section class="band curve" id="curve" aria-labelledby="find">
     <div class="wrap">
       <h2 id="find">Мощность обучения</h2>
