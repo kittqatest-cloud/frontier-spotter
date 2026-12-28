@@ -20,7 +20,7 @@ const ACCESS = {
   "Hosted access (no API)": "только сервис", "Limited access": "ограниченный",
 };
 
-const SITE = "https://kittqatest-cloud.github.io/frontier-spotter/";
+const SITE = "https://frontierspotter.com/";
 const $ = (id) => document.getElementById(id);
 const state = { metric: "compute", start: 2008, cat: "all", allEvents: false, main: false, q: "", eq: "", sort: "new", rows: 12, picked: null, dye: "neon", mode: "time", lang: "", lab: "", year: "", known: false, pair: [] };
 const live = { events: [], reports: [], millennium: [], pending: [], models: [] };

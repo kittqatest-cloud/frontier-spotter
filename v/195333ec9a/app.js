@@ -4,7 +4,7 @@
 {
 const CATS = [
   ["breakthrough", "Прорывы"], ["math", "Математика"], ["escape", "Побеги"],
-  ["cyber", "Кибератаки"], ["safeguard", "Защита"],
+  ["cyber", "Кибератаки"], ["safeguard", "Защита"], ["social", "Соцсети"],
 ];
 const CAT_NAME = Object.fromEntries(CATS);
 const STATUS = { confirmed: "Подтверждено", claimed: "Заявлено", disputed: "Спорно", solved: "Решена", partial: "Заявлена часть", open: "Открыта" };
@@ -20,7 +20,7 @@ const ACCESS = {
   "Hosted access (no API)": "только сервис", "Limited access": "ограниченный",
 };
 
-const SITE = "https://kittqatest-cloud.github.io/frontier-spotter/";
+const SITE = "https://frontierspotter.com/";
 const $ = (id) => document.getElementById(id);
 const state = { metric: "compute", start: 2008, cat: "all", allEvents: false, main: false, q: "", eq: "", sort: "new", rows: 12, picked: null, dye: "neon", mode: "time", lang: "", lab: "", year: "", known: false, pair: [] };
 const live = { events: [], reports: [], millennium: [], pending: [], models: [] };
@@ -146,9 +146,18 @@ function whyNode(w) { // one plain sentence and three dots of importance
   p.append(dots, s);
   return p;
 }
+function postNode(p) { // the post itself: a short quote in the original words and a link, no script of the network
+  const box = el("blockquote", "post"), head = el("div"), a = link(p.u, t("Открыть пост"));
+  head.append(el("i", "", p.net.slice(0, 1)), el("b", "", p.who), el("span", "", `${p.at}, ${p.net}`));
+  const q = el("p", "", `“${p.q}”`);
+  q.lang = "en";
+  box.append(head, q, a);
+  return box;
+}
 function eventNode(e) {
   const row = rowNode("", timeNode(e.date), tx(e, "title"), tx(e, "text"), [statusNode(e.status), el("span", "cat", t(CAT_NAME[e.cat] || e.cat)), ...deeper(e), ...sources(e.src), shareNode(e)]), fate = fateNode(e);
   if (fate) row.querySelector("p").after(fate);
+  if (e.post) row.querySelector("p").after(postNode(e.post));
   const why = files.why && files.why[e.id];
   if (why) row.querySelector("p").after(whyNode(why));
   return row;
@@ -433,7 +442,9 @@ function paint() { // the palette colours the whole page, not only the curve
   document.documentElement.dataset.dye = state.dye;
   r.setProperty("--acc", two(p.acc));
   r.setProperty("--zone", two(p.tint));
-  p.light.slice(0, 4).forEach((c, i) => r.setProperty("--t" + (i + 1), two([c, p.dark[i]])));
+  r.setProperty("--acc-d", p.acc[1]);
+  r.setProperty("--zone-d", `color-mix(in srgb, ${p.tint[1]} 55%, #14121b)`);
+  p.light.slice(0, 4).forEach((c, i) => { r.setProperty("--t" + (i + 1), two([c, p.dark[i]])); r.setProperty(`--t${i + 1}-d`, p.dark[i]); });
   threads.look({ palette: state.dye, mode: state.mode });
   drawLegend();
 }

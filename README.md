@@ -1,6 +1,6 @@
 # Frontier Spotter
 
-A daily monitor of AI progress: https://kittqatest-cloud.github.io/frontier-spotter/
+A daily monitor of AI progress: https://frontierspotter.com/
 
 Models, test records, incidents, proofs and a forecast, in English, Ukrainian and Russian.
 An AI agent updates the data every morning and links each entry to its source.
