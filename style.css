@@ -623,3 +623,10 @@ a.deep { font-weight: 600; color: var(--acc); }
 @media (min-width: 761px) { .cases:not(.small-set) .case:is(:first-child, :last-child) img { width: 132px; height: 132px; top: 14px; right: 14px; } }
 @media (max-width: 900px) { .strip .wrap { column-gap: 10px; } .theme, .langs + .theme { margin-left: 0; } .links { gap: 16px; } }
 @media (max-width: 430px) { .strip .brand { font-size: 22px; gap: 6px; } .strip .brand :is(svg, img) { width: 28px; height: 28px; } .lang button { padding-inline: 9px; } .strip .langs a { padding: 0 9px; } .theme { width: 36px; height: 36px; } }
+/* a post from a social network */
+.post { margin: 14px 0 0; padding: 16px 18px; max-width: 520px; border: 1px solid var(--line); border-radius: 20px; display: grid; gap: 10px; justify-items: start; }
+.post div { display: grid; grid-template-columns: 38px 1fr; column-gap: 11px; align-items: center; line-height: 1.25; }
+.post i { grid-row: span 2; width: 38px; height: 38px; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; font: 800 21px/1 var(--display); }
+.post span { color: var(--ink2); font-size: 14px; }
+.row .post p { margin: 0; font-size: 19px; line-height: 1.4; }
+.post a { font-size: 15px; }

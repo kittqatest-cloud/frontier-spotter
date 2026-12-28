@@ -4,7 +4,7 @@
 {
 const CATS = [
   ["breakthrough", "Прорывы"], ["math", "Математика"], ["escape", "Побеги"],
-  ["cyber", "Кибератаки"], ["safeguard", "Защита"],
+  ["cyber", "Кибератаки"], ["safeguard", "Защита"], ["social", "Соцсети"],
 ];
 const CAT_NAME = Object.fromEntries(CATS);
 const STATUS = { confirmed: "Подтверждено", claimed: "Заявлено", disputed: "Спорно", solved: "Решена", partial: "Заявлена часть", open: "Открыта" };
@@ -146,9 +146,18 @@ function whyNode(w) { // one plain sentence and three dots of importance
   p.append(dots, s);
   return p;
 }
+function postNode(p) { // the post itself: a short quote in the original words and a link, no script of the network
+  const box = el("blockquote", "post"), head = el("div"), a = link(p.u, t("Открыть пост"));
+  head.append(el("i", "", p.net.slice(0, 1)), el("b", "", p.who), el("span", "", `${p.at}, ${p.net}`));
+  const q = el("p", "", `“${p.q}”`);
+  q.lang = "en";
+  box.append(head, q, a);
+  return box;
+}
 function eventNode(e) {
   const row = rowNode("", timeNode(e.date), tx(e, "title"), tx(e, "text"), [statusNode(e.status), el("span", "cat", t(CAT_NAME[e.cat] || e.cat)), ...deeper(e), ...sources(e.src), shareNode(e)]), fate = fateNode(e);
   if (fate) row.querySelector("p").after(fate);
+  if (e.post) row.querySelector("p").after(postNode(e.post));
   const why = files.why && files.why[e.id];
   if (why) row.querySelector("p").after(whyNode(why));
   return row;
