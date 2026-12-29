@@ -216,6 +216,7 @@ function makeThreads(cv, on) {
       const edge = lerp(p.p.f ? 1 : 0, top ? 1 : 0, un);
       if (edge > 0.02) { c.globalAlpha = show * edge; c.strokeStyle = col.bg; c.lineWidth = 1.35; disc(p.x, p.y, rad); c.stroke(); }
     }
+    if (small && mix < 1) { c.globalAlpha = fade * (1 - ease(mix)); c.font = font(14); for (const [h, t] of G.ticks) label(t, 0, Y(h) - 6, col.ink2, "left"); c.globalAlpha = 1; } // on a phone the curve runs over the scale
     const mine = opt.model && G.pts.find((p) => p.p.n === opt.model && p.x != null);
     if (mine) { c.globalAlpha = 1; c.strokeStyle = col.acc; c.lineWidth = 2.5; disc(mine.x, mine.y, 10 + Math.sin(T * 4) * 1.5); c.stroke(); }
     c.globalAlpha = fade; c.font = font(14, 600);
@@ -223,7 +224,7 @@ function makeThreads(cv, on) {
       label(on.say("сегодня"), now, 14, col.ink2, "center");
       c.fillStyle = col.ink2; for (let y = 20; y < low; y += 7) c.fillRect(now, y, 1, 3);
     }
-    const placed = [];
+    const placed = small ? G.ticks.map(([h, t]) => [0, Y(h) - 20, c.measureText(t).width + 4, Y(h) - 2]) : [];
     if (mix > 0.45 && !small && P >= 1) names(S, now, low, ease((mix - 0.45) / 0.55) * fade);
     else if (mix < 1) for (const l of G.labs) l.box = null;
     c.font = font(14, 600);
@@ -319,6 +320,7 @@ function makeThreads(cv, on) {
     const [r, g, b] = col.bg.match(/[\d.]+/g).map(Number); dark = r + g + b < 380;
     wake();
   }
+  document.documentElement.addEventListener("transitionend", (ev) => { if (ev.target === document.documentElement && G) colors(); }); // --acc fades for .6s, the first reading is still the old colour
   function size() {
     W = cv.parentElement.clientWidth;
     if (!W) return;

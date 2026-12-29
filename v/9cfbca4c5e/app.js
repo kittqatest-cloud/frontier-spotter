@@ -4,7 +4,7 @@
 {
 const CATS = [
   ["breakthrough", "Прорывы"], ["math", "Математика"], ["escape", "Побеги"],
-  ["cyber", "Кибератаки"], ["safeguard", "Защита"],
+  ["cyber", "Кибератаки"], ["safeguard", "Защита"], ["social", "Соцсети"],
 ];
 const CAT_NAME = Object.fromEntries(CATS);
 const STATUS = { confirmed: "Подтверждено", claimed: "Заявлено", disputed: "Спорно", solved: "Решена", partial: "Заявлена часть", open: "Открыта" };
@@ -20,7 +20,7 @@ const ACCESS = {
   "Hosted access (no API)": "только сервис", "Limited access": "ограниченный",
 };
 
-const SITE = "https://kittqatest-cloud.github.io/frontier-spotter/";
+const SITE = "https://frontierspotter.com/";
 const $ = (id) => document.getElementById(id);
 const state = { metric: "compute", start: 2008, cat: "all", allEvents: false, main: false, q: "", eq: "", sort: "new", rows: 12, picked: null, dye: "neon", mode: "time", lang: "", lab: "", year: "", known: false, pair: [] };
 const live = { events: [], reports: [], millennium: [], pending: [], models: [] };
@@ -112,7 +112,7 @@ function drawCases() {
     const a = el("a", "case");
     a.href = caseUrl(c);
     const art = el("img"); art.src = `art/${c.id}.svg`; art.alt = ""; art.loading = "lazy";
-    a.append(art, el("b", "", c.figures[0].n), el("em", "", c.figures[0][lang]), el("strong", "", c.title[lang]), el("p", "", c.lead[lang]), el("small", "", t("{0}, видео {1} мин", cut(fmtDay.format(new Date(c.date))), c.videos[0].min)));
+    a.append(art, el("b", "", inLang(c.figures[0].n)), el("em", "", c.figures[0][lang]), el("strong", "", c.title[lang]), el("p", "", c.lead[lang]), el("small", "", t("{0}, видео {1} мин", cut(fmtDay.format(new Date(c.date))), c.videos[0].min)));
     return a;
   }));
 }
@@ -146,9 +146,18 @@ function whyNode(w) { // one plain sentence and three dots of importance
   p.append(dots, s);
   return p;
 }
+function postNode(p) { // the post itself: a short quote in the original words and a link, no script of the network
+  const box = el("blockquote", "post"), head = el("div"), a = link(p.u, t("Открыть пост"));
+  head.append(el("i", "", p.net.slice(0, 1)), el("b", "", p.who), el("span", "", `${p.at}, ${p.net}`));
+  const q = el("p", "", `“${p.q}”`);
+  q.lang = "en";
+  box.append(head, q, a);
+  return box;
+}
 function eventNode(e) {
   const row = rowNode("", timeNode(e.date), tx(e, "title"), tx(e, "text"), [statusNode(e.status), el("span", "cat", t(CAT_NAME[e.cat] || e.cat)), ...deeper(e), ...sources(e.src), shareNode(e)]), fate = fateNode(e);
   if (fate) row.querySelector("p").after(fate);
+  if (e.post) row.querySelector("p").after(postNode(e.post));
   const why = files.why && files.why[e.id];
   if (why) row.querySelector("p").after(whyNode(why));
   return row;
@@ -264,7 +273,8 @@ function odo(node, parts, first) {
     if (over) d.snap = setTimeout(() => { roll.style.transition = "none"; roll.style.transform = "translateY(0)"; }, ms + 30); // nine rolls on to zero, never back
   });
 }
-const thousands = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, " ").split(/( )/);
+const thousands = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, lang === "en" ? "," : " ").split(/([ ,])/);
+const inLang = (n) => (lang === "en" ? n.replace(/(\d)[ \u00a0](?=\d{3})/g, "$1,") : n); // "17 000+" is "17,000+" in English
 function drawLive() {
   const all = allModels(), month = new Date(Date.now() - 30 * 86400000).toLocaleDateString("sv"), fresh = all.filter((m) => m.d >= month).length, n = $("n-models");
   odo(n, thousands(all.length), !n.shape);
@@ -285,7 +295,7 @@ function tickLive() {
   const h = document.hidden ? 0 : taskNow(), n = $("n-task");
   if (!h) return;
   const cs = Math.floor(h * 360000), two = (x) => String(x).padStart(2, "0");
-  odo(n, [String(Math.floor(cs / 360000)), t("ч"), two(Math.floor(cs / 6000) % 60), t("мин"), two(Math.floor(cs / 100) % 60), ",", two(cs % 100), t("с")], !n.shape);
+  odo(n, [String(Math.floor(cs / 360000)), t("ч"), two(Math.floor(cs / 6000) % 60), t("мин"), two(Math.floor(cs / 100) % 60), lang === "en" ? "." : ",", two(cs % 100), t("с")], !n.shape);
 }
 
 // ---------- model card ----------
@@ -625,6 +635,7 @@ function drawGuess() {
   $("gs-again").hidden = $("gs-share").hidden = $("gs-track").hidden = !mine;
   const show = () => { const v = +bar.value; $("gs-date").textContent = capital(v >= end ? t("позже 2035 года или никогда") : cut(fmtMonth.format(gDate(v)))); bar.setAttribute("aria-valuetext", $("gs-date").textContent); };
   if (!mine) {
+    if ($("gs-legend")) $("gs-legend").remove();
     bar.value = guess.at || Math.round(end / 2);
     $("gs-said").textContent = "";
     bar.oninput = () => { guess.at = +bar.value; show(); };
@@ -838,7 +849,8 @@ function drawModels() {
   }
   $("mtable").replaceChildren(thead, body);
   $("more-models").hidden = all.length <= state.rows;
-  $("models-note").textContent = t("Найдено: {0}, показано {1}. Прочерк значит, что цифра не раскрыта; ≈ – грубая оценка.", ru(all.length, 0), ru(Math.min(all.length, state.rows), 0));
+  $("mtable").hidden = !all.length;
+  $("models-note").textContent = !all.length ? t("Ничего не нашлось. Попробуй другое слово или фильтр.") : t("Найдено: {0}, показано {1}. Прочерк значит, что цифра не раскрыта; ≈ – грубая оценка.", ru(all.length, 0), ru(Math.min(all.length, state.rows), 0));
   drawVersus();
 }
 function drawVersus() {
@@ -879,10 +891,12 @@ function showPage(name) {
   for (const a of document.querySelectorAll(".links a")) a.toggleAttribute("aria-current", a.hash === "#" + name);
   const now = document.querySelector(".links a[aria-current]"), bar = now && now.parentElement;
   if (now) bar.scrollLeft = now.offsetLeft - bar.offsetLeft - (bar.clientWidth - now.offsetWidth) / 2;
-  document.title = (name === "top" ? "" : t(NAMES[name]) + " | ") + "Frontier Spotter" + (name === "top" && document.querySelector("link[rel=canonical]") ? ": AI progress monitor" : "");
+  document.title = (name === "top" ? "" : t(NAMES[name]) + " | ") + "Frontier Spotter" + (name === "top" && document.querySelector("link[rel=canonical]") ? ": " + t("монитор развития ИИ") : "");
 }
 function route(first) {
-  const h = decodeURIComponent(location.hash.slice(1)), event = h.startsWith("e-"), name = h === "all-models" ? "models" : NAMES[h] ? h : "top", was = view.now;
+  let h = "";
+  try { h = decodeURIComponent(location.hash.slice(1)); } catch { /* a broken address opens the home page */ }
+  const event = h.startsWith("e-"), name = h === "all-models" ? "models" : Object.hasOwn(NAMES, h) ? h : "top", was = view.now;
   if (was && !view.clicked) view.spots[was] = scrollY;
   showPage(name);
   if (name !== was) {
@@ -967,6 +981,10 @@ function drawNotes() {
   if (String(meta.metr_page).startsWith("https://")) $("metr-link").href = meta.metr_page;
   $("metr-range").textContent = t("METR называет эти оценки весьма приблизительными: у {0} интервал от {1} до {2} часов.", last.n, ru(last.lo, 0), ru(last.hi, 0));
 }
+function ownAddress() { // an older history entry may still carry another language
+  const now = "?lang=" + lang;
+  if (document.querySelector("link[rel=canonical]") && location.protocol.startsWith("http") && location.search !== now) history.replaceState(null, "", now + location.hash);
+}
 function speak() { // everything that carries words, in the chosen language
   lang = state.lang;
   document.documentElement.lang = lang;
@@ -982,7 +1000,7 @@ function speak() { // everything that carries words, in the chosen language
   if (live.millennium.length) drawMill();
   drawPending();
   const page = document.querySelector("link[rel=canonical]"); // on the public site a copied address keeps the language
-  if (page && location.protocol.startsWith("http")) history.replaceState(null, "", "?lang=" + lang + location.hash);
+  if (page) { page.href = SITE + "?lang=" + lang; ownAddress(); }
   drawDoors();
   if (view.now) showPage(view.now);
   if (cardBox.model) openCard(cardBox.model, innerWidth, 200);
@@ -1022,7 +1040,10 @@ async function start(saved) {
   $("f-known").onchange = (ev) => { state.known = ev.target.checked; refilter(); };
   history.scrollRestoration = "manual";
   document.addEventListener("click", (ev) => { const a = ev.target.closest('a[href^="#"]'); if (!a) return; view.clicked = true; view.spots[view.now] = scrollY; if (a.hash === location.hash) { ev.preventDefault(); route(); } });
-  addEventListener("hashchange", () => route());
+  let routed = location.hash; // Back across a language switch fires popstate only, an ordinary step fires both
+  const follow = () => { ownAddress(); if (location.hash === routed) return; routed = location.hash; route(); };
+  addEventListener("popstate", follow);
+  addEventListener("hashchange", follow);
   route(true);
   $("q").addEventListener("input", (ev) => { state.q = ev.target.value; state.rows = 12; drawModels(); });
   $("eq").addEventListener("input", (ev) => { state.eq = ev.target.value; state.allEvents = false; drawLog(); });
