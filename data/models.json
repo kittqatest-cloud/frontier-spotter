@@ -1010,5 +1010,6 @@
 {"n":"Qwen4-35B-A3B","o":"Alibaba","d":"2026-12-04","c":null,"p":35000000000.0,"f":0,"q":"Confident","a":"Open weights (unrestricted)","t":"Language, Multimodal, Vision, Video","u":"https://huggingface.co/Qwen/Qwen4-35B-A3B","k":["CN"]},
 {"n":"GPT-6.3 Astra","o":"OpenAI","d":"2026-12-11","c":null,"p":null,"f":0,"q":"Confident","a":"API access","t":"Language, Multimodal, Vision, Audio","u":"https://openai.com/index/introducing-gpt-6-3-astra/","k":["US"],"w":["Significant use","SOTA improvement"]},
 {"n":"Mistral 5 Nano Preview","o":"Mistral AI,Nvidia","d":"2026-12-17","c":8.44e+23,"p":95200000000.0,"f":0,"q":"Confident","a":"Open weights (restricted use)","t":"Language, Multimodal, Vision","u":"https://mistral.ai/news/mistral-5/","k":["FR","US"]},
-{"n":"Mistral 5 Flash Preview","o":"Mistral AI,Nvidia","d":"2026-12-17","c":4.34e+24,"p":422100000000.0,"f":0,"q":"Confident","a":"Open weights (restricted use)","t":"Language, Multimodal, Vision","u":"https://mistral.ai/news/mistral-5/","k":["FR","US"]}
+{"n":"Mistral 5 Flash Preview","o":"Mistral AI,Nvidia","d":"2026-12-17","c":4.34e+24,"p":422100000000.0,"f":0,"q":"Confident","a":"Open weights (restricted use)","t":"Language, Multimodal, Vision","u":"https://mistral.ai/news/mistral-5/","k":["FR","US"]},
+{"n":"Grok 5","o":"xAI","d":"2026-12-31","c":1.4e+26,"p":1800000000000.0,"f":0,"q":"Likely","a":"API access","t":"Language","u":"https://spacexsi.com/news/grok-5","k":["US"],"w":["Training cost"],"h":"Nvidia GB300 (Blackwell Ultra)","hn":220000.0}
 ]
